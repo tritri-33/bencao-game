@@ -6517,7 +6517,14 @@ updateCloudStatusUI('connecting', '正在連接雲端資料庫…', '');
 
   // 若你要在 GitHub Pages (iPad / iPhone / 筆電) 使用自動雲端同步，
   // 請將你免費 Firebase 專案的 firebaseConfig 物件貼在下方取代 null 即可！
-  const FALLBACK_FIREBASE_CONFIG = null;
+    const FALLBACK_FIREBASE_CONFIG = {
+    apiKey: "AIzaSyBVaPtyb3tFYLcehzUOe-buRui2b0xw4JU",
+    authDomain: "bencao-game.firebaseapp.com",
+    projectId: "bencao-game",
+    storageBucket: "bencao-game.firebasestorage.app",
+    messagingSenderId: "70500692065",
+    appId: "1:70500692065:web:709e3e57cdfaed229cba20"
+  };
 
   const appId = typeof __app_id !== 'undefined' ? __app_id : 'bencao-shanhai-3d';
   const COLLECTION_NAME = 'bencao_saves';
