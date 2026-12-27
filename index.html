@@ -181,6 +181,9 @@
       </button>
       <button onclick="nextMusicTrack()" class="touch-btn px-2 py-1.5 rounded-xl bg-emerald-950/90 hover:bg-emerald-900 text-xs font-bold border border-amber-400/40" title="切換下一首音樂">⏭️</button>
       <button onclick="toggleMute()" id="header-mute-btn" class="touch-btn px-2 py-1.5 rounded-xl bg-emerald-950/90 hover:bg-emerald-900 text-xs font-bold border border-amber-400/40" title="靜音/開啟聲音">🔊</button>
+      <button onclick="openCloudModal()" id="header-cloud-btn" class="touch-btn px-2 py-1.5 rounded-xl bg-sky-900/90 hover:bg-sky-800 text-[11px] font-black border border-sky-400/50 text-sky-100 flex items-center gap-1" title="雲端同步狀態">
+        <span id="header-cloud-dot">☁️</span><span id="header-cloud-text" class="hidden sm:inline">雲端連線中</span>
+      </button>
       <button onclick="openStagesHub()" class="touch-btn px-2.5 py-1.5 rounded-xl bg-purple-700 hover:bg-purple-600 text-xs font-black border border-amber-300/60">🏮 十境</button>
       <button onclick="goHomeMap()" class="touch-btn px-2.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-xs font-black border border-amber-300/60">🗺️ 中國輿圖</button>
       <button onclick="logoutProfile()" class="touch-btn px-2.5 py-1.5 rounded-xl bg-red-800/90 hover:bg-red-700 text-xs font-bold border border-red-400/50">🔄 切換</button>
@@ -204,6 +207,7 @@
       </button>
       <button onclick="nextMusicTrack()" class="touch-btn px-2 py-1 rounded-xl bg-emerald-900/90 hover:bg-emerald-800 text-amber-200 font-bold text-xs border border-amber-400/35">⏭️ 換曲</button>
       <button onclick="toggleMute()" id="login-mute-btn" class="touch-btn px-2 py-1 rounded-xl bg-emerald-900/90 hover:bg-emerald-800 text-amber-200 font-bold text-xs border border-amber-400/35">🔊</button>
+      <button onclick="openCloudModal()" id="login-cloud-btn" class="touch-btn px-2.5 py-1 rounded-xl bg-sky-900/90 hover:bg-sky-800 text-sky-100 font-black text-xs border border-sky-400/50">☁️ 雲端連線中...</button>
     </div>
 
     <!-- Shared Co-op Ancient Boss Banner -->
@@ -372,7 +376,7 @@
         <span class="text-xl">🏮</span><span>百草市集</span>
       </button>
       <button onclick="openSaveModal()" class="touch-btn p-2.5 rounded-2xl bg-stone-800 hover:bg-stone-700 font-bold text-xs sm:text-sm flex flex-col items-center justify-center gap-1 border border-stone-500">
-        <span class="text-xl">💾</span><span>存檔/舊版轉換</span>
+        <span class="text-xl">💾</span><span>雲端/備份轉換</span>
       </button>
     </div>
   </section>
@@ -593,16 +597,59 @@
 
   <div id="save-modal" class="hidden fixed inset-0 bg-stone-950/80 z-50 flex items-center justify-center p-4">
     <div class="scroll-card rounded-3xl p-5 max-w-md w-full border-2 border-amber-400/70 text-center">
-      <h3 class="text-lg font-black text-amber-300 mb-2">💾 進度備份與舊版存檔無痛轉換</h3>
-      <p class="text-xs text-emerald-100/85 mb-4 leading-relaxed">
-        支援下載本遊戲存檔，或直接匯入舊版 <b>PokemonMaster_*.json</b>，系統會自動將收服數與徽章轉換為大量金幣與珍稀藥材！
+      <h3 class="text-lg font-black text-amber-300 mb-2">💾 雲端同步與舊版存檔無痛轉換</h3>
+      <p class="text-xs text-emerald-100/85 mb-3 leading-relaxed">
+        已啟用跨裝置自動雲端同步（iPad / iPhone / 筆電免傳檔即時更新）。你仍可隨時下載 `.json` 備份，或匯入舊版 <b>PokemonMaster_*.json</b> 自動同步至所有裝置！
       </p>
       <div class="space-y-2.5 mb-4">
-        <button onclick="exportSaveJSON()" class="touch-btn w-full py-3 rounded-xl bg-amber-600 hover:bg-amber-500 font-black text-sm">📤 下載目前進度 (.json)</button>
+        <button onclick="closeSaveModal(); openCloudModal();" class="touch-btn w-full py-2.5 rounded-xl bg-sky-700 hover:bg-sky-600 font-black text-sm border border-sky-300/50">☁️ 檢視雲端同步狀態與家庭代碼</button>
+        <button onclick="exportSaveJSON()" class="touch-btn w-full py-3 rounded-xl bg-amber-600 hover:bg-amber-500 font-black text-sm">📤 下載目前進度備份 (.json)</button>
         <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importSaveJSON(event)">
-        <button onclick="document.getElementById('import-json-input').click()" class="touch-btn w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 font-black text-sm">📥 匯入存檔 / 舊版 JSON 轉換</button>
+        <button onclick="document.getElementById('import-json-input').click()" class="touch-btn w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 font-black text-sm">📥 匯入存檔 / 舊版 JSON 同步到雲端</button>
       </div>
       <button onclick="closeSaveModal()" class="touch-btn w-full py-2 rounded-xl bg-stone-800 hover:bg-stone-700 font-bold text-sm">關閉</button>
+    </div>
+  </div>
+
+  <!-- Cloud Sync Status Modal -->
+  <div id="cloud-modal" class="hidden fixed inset-0 bg-stone-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="scroll-card rounded-3xl p-5 max-w-md w-full border-2 border-sky-400/70">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <h3 class="text-lg font-black font-serif-tc text-sky-300">☁️ 跨裝置自動雲端同步</h3>
+        <span id="cloud-modal-pill" class="px-2.5 py-1 rounded-full text-[11px] font-black bg-stone-800 text-sky-200 border border-sky-400/40">連線中...</span>
+      </div>
+
+      <div class="rounded-2xl bg-stone-950/65 border border-sky-400/35 p-3 space-y-2 text-xs mb-3.5 text-left">
+        <div class="flex justify-between gap-2">
+          <span class="text-amber-200 font-bold shrink-0">同步狀態：</span>
+          <span id="cloud-status-detail" class="text-emerald-100 text-right">正在連接雲端資料庫…</span>
+        </div>
+        <div class="flex justify-between gap-2">
+          <span class="text-amber-200 font-bold shrink-0">家庭同步碼：</span>
+          <span id="cloud-family-code" class="font-mono font-black text-sky-300">chun_yuyu</span>
+        </div>
+        <div class="flex justify-between gap-2">
+          <span class="text-amber-200 font-bold shrink-0">最後同步時間：</span>
+          <span id="cloud-last-sync" class="text-emerald-200">尚未同步</span>
+        </div>
+        <div class="pt-1.5 border-t border-emerald-800/70">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-amber-200 font-bold">此裝置完整識別碼 (UID)：</span>
+            <button onclick="copyCloudUid()" class="touch-btn px-2 py-0.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-[10px] font-black text-white">📋 複製</button>
+          </div>
+          <div id="cloud-uid-text" class="font-mono text-[10px] break-all select-all text-emerald-100 bg-stone-900/90 rounded-lg p-1.5 border border-stone-700">—</div>
+        </div>
+      </div>
+
+      <div id="cloud-unconfigured-tip" class="hidden rounded-2xl bg-amber-950/75 border border-amber-400/60 p-3 text-[11px] text-amber-100 leading-relaxed mb-3.5 text-left">
+        ⚠️ <b>目前為單次遊玩模式（尚未填入雲端金鑰）</b><br>
+        若要在自己的 <b>GitHub Pages</b> 啟用 iPad / iPhone / 筆電自動同步，請依對話中的步驟建立免費雲端專案，並將設定貼入 <code>index.html</code> 底部 <code>FALLBACK_FIREBASE_CONFIG</code> 即可！
+      </div>
+
+      <div class="space-y-2">
+        <button onclick="forceCloudSync()" class="touch-btn w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-stone-950 font-black text-sm">🔄 立即同步最新雲端進度</button>
+        <button onclick="closeCloudModal()" class="touch-btn w-full py-2 rounded-xl bg-stone-800 hover:bg-stone-700 font-bold text-sm">關閉</button>
+      </div>
     </div>
   </div>
 
@@ -643,70 +690,52 @@
 
 <script>
 // ============================================================================
-// 1. APPEARANCE, GEAR, REGIONS, BEASTS, GEO QUIZ & SHOP CATALOG
+// 1. ALL CORE DATA CATALOGS (外觀、服飾、藥材產區、山海經神獸、十境資料)
 // ============================================================================
+const FOUR_PERILS = [
+  { name: '上古凶獸・饕餮', element: '土行', color: 0x92400e },
+  { name: '上古凶獸・窮奇', element: '金行', color: 0xdc2626 },
+  { name: '上古凶獸・混沌', element: '火行', color: 0x7c3aed },
+  { name: '上古凶獸・相柳', element: '水行', color: 0x0f766e }
+];
+
 const BASE_APPEARANCE = {
-  bangs: [
-    { id: 'forehead_full', name: '全露額頭・無瀏海', exposesForehead: true },
-    { id: 'half_exposed', name: '微露額頭・中分', exposesForehead: false },
-    { id: 'airy_blunt', name: '空氣齊瀏海', exposesForehead: false },
-    { id: 'side_swept', name: '溫柔側分斜瀏海', exposesForehead: false },
-    { id: 'curtain', name: '中分八字瀏海', exposesForehead: false },
-    { id: 'hime_cut', name: '公主切姬髮式', exposesForehead: false },
-    { id: 'choppy_short', name: '眉上俏皮短瀏海', exposesForehead: false },
-    { id: 'slicked_back', name: '帥氣露額微卷', exposesForehead: true }
-  ],
-  hairStyle: [
-    { id: 'big_waves', name: '大波浪', defaultBangs: 'half_exposed', defaultExposeForehead: false },
-    { id: 'straight', name: '直髮', defaultBangs: 'airy_blunt', defaultExposeForehead: false },
-    { id: 'curly', name: '捲髮', defaultBangs: 'choppy_short', defaultExposeForehead: false },
-    { id: 'euro_royal', name: '歐洲宮廷風', defaultBangs: 'forehead_full', defaultExposeForehead: true },
-    { id: 'cn_royal', name: '中國宮廷風', defaultBangs: 'forehead_full', defaultExposeForehead: true },
-    { id: 'student', name: '現代學生風格', defaultBangs: 'airy_blunt', defaultExposeForehead: false },
-    { id: 'ol_style', name: 'OL風格', defaultBangs: 'side_swept', defaultExposeForehead: false }
-  ],
-  hairLength: [
-    { id: 'short', name: '短髮', scale: 0.56 },
-    { id: 'medium', name: '中長髮', scale: 0.85 },
-    { id: 'long', name: '長髮', scale: 1.15 },
-    { id: 'waist', name: '及腰長髮', scale: 1.48 }
+  skinTone: [
+    { id: 'ivory', name: '雪白凝脂', hex: '#fde8d7' },
+    { id: 'peach', name: '粉嫩桃肌', hex: '#f8d5be' },
+    { id: 'warm', name: '自然暖膚', hex: '#ecc09f' },
+    { id: 'wheat', name: '陽光小麥', hex: '#d49d72' },
+    { id: 'bronze', name: '古銅健康', hex: '#b37a52' }
   ],
   hairColor: [
     { id: 'emerald_ink', name: '深翠墨綠', hex: '#14443c' },
-    { id: 'obsidian', name: '烏木墨黑', hex: '#1f232b' },
+    { id: 'obsidian', name: '烏木墨黑', hex: '#1e222b' },
     { id: 'chestnut', name: '溫潤栗棕', hex: '#5c3a21' },
-    { id: 'indigo', name: '夜空靛藍', hex: '#1e3a8a' },
-    { id: 'sakura', name: '櫻花淺粉', hex: '#d47492' },
-    { id: 'silver_moon', name: '月影銀白', hex: '#e2e8f0' },
-    { id: 'amber_gold', name: '琥珀茶金', hex: '#a16207' },
-    { id: 'plum_violet', name: '絳紫羅蘭', hex: '#581c87' }
-  ],
-  skinTone: [
-    { id: 'ivory', name: '凝脂白', hex: '#fde8d7' },
-    { id: 'warm', name: '暖玉膚', hex: '#f5d0b5' },
-    { id: 'peach', name: '桃粉膚', hex: '#f7c9bc' },
-    { id: 'wheat', name: '小麥色', hex: '#d9a47c' },
-    { id: 'bronze', name: '古銅色', hex: '#b57c56' }
+    { id: 'navy', name: '夜空靛藍', hex: '#1e3a5f' },
+    { id: 'wine', name: '絳紅酒棕', hex: '#6b1d2e' },
+    { id: 'amber', name: '茶金琥珀', hex: '#a16207' },
+    { id: 'plum', name: '煙雨暮紫', hex: '#4c1d57' },
+    { id: 'silver_moon', name: '霜雪月銀', hex: '#cbd5e1' }
   ],
   eyeStyle: [
-    { id: 'anime_big', name: '水潤星芒眼' },
-    { id: 'calm_phoenix', name: '溫婉丹鳳眼' },
-    { id: 'cat_sharp', name: '靈動杏貓眼' },
-    { id: 'gentle_droop', name: '無辜垂眸眼' },
+    { id: 'anime_big', name: '靈動星芒眼' },
+    { id: 'calm_phoenix', name: '清冷丹鳳眼' },
+    { id: 'cat_sharp', name: '俏皮貓系眼' },
+    { id: 'gentle_droop', name: '溫柔垂眼' },
     { id: 'heroic', name: '英氣劍眉眼' }
   ],
   eyeColor: [
-    { id: 'indigo', name: '靛藍紫', hex: '#2e44a3' },
-    { id: 'jade', name: '翠玉綠', hex: '#0d9488' },
-    { id: 'amber', name: '琉璃金', hex: '#b45309' },
-    { id: 'ruby', name: '絳紅寶', hex: '#9f1239' },
-    { id: 'ink', name: '曜石黑', hex: '#1e293b' },
-    { id: 'amethyst', name: '薰衣紫', hex: '#6d28d9' }
+    { id: 'indigo', name: '靛藍琉璃', hex: '#2e44a3' },
+    { id: 'jade', name: '翠玉琥珀', hex: '#0d9488' },
+    { id: 'amber', name: '暖金秋瞳', hex: '#b45309' },
+    { id: 'crimson', name: '赤瑪瑙紅', hex: '#be123c' },
+    { id: 'violet', name: '星辰紫晶', hex: '#6d28d9' },
+    { id: 'ink', name: '深邃墨瞳', hex: '#1f2937' }
   ],
   earStyle: [
     { id: 'round', name: '圓潤小巧耳' },
-    { id: 'elf', name: '修長精靈尖耳' },
-    { id: 'classic', name: '古典厚實福耳' },
+    { id: 'elf', name: '修長精靈耳' },
+    { id: 'classic', name: '古典厚福耳' },
     { id: 'fox', name: '萌系仙狐耳' }
   ],
   noseStyle: [
@@ -716,419 +745,490 @@ const BASE_APPEARANCE = {
     { id: 'classic', name: '精緻古典鼻' }
   ],
   mouthStyle: [
-    { id: 'smile', name: '淺笑櫻桃嘴' },
-    { id: 'cat', name: '俏皮貓貓嘴' },
+    { id: 'smile', name: '溫柔微笑' },
+    { id: 'cat', name: '俏皮貓咪嘴' },
     { id: 'calm', name: '淡定抿唇' },
-    { id: 'grin', name: '開朗露齒笑' },
-    { id: 'pout', name: '傲嬌嘟嘟唇' }
+    { id: 'grin', name: '元氣開朗笑' },
+    { id: 'pout', name: '可愛嘟嘴' }
   ],
   browStyle: [
-    { id: 'soft', name: '溫柔柳葉眉' },
-    { id: 'straight', name: '俐落平眉' },
-    { id: 'heroic', name: '飛揚英氣眉' },
-    { id: 'shy', name: '微垂八字眉' }
+    { id: 'soft', name: '柔和柳眉' },
+    { id: 'straight', name: '俐落一字眉' },
+    { id: 'heroic', name: '英挺劍眉' },
+    { id: 'shy', name: '楚楚微垂眉' }
   ],
   huadian: [
-    { id: 'none', name: '無花鈿' },
-    { id: 'lotus', name: '蓮華朱砂' },
+    { id: 'none', name: '無額飾' },
+    { id: 'lotus', name: '朱砂蓮花' },
     { id: 'cloud', name: '金紋祥雲' },
-    { id: 'plum', name: '梅花瓣' }
+    { id: 'plum', name: '寒梅花鈿' }
+  ],
+  hairStyle: [
+    { id: 'big_waves', name: '大波浪', defaultBangs: 'curtain', defaultExposeForehead: false },
+    { id: 'straight', name: '直髮', defaultBangs: 'airy_blunt', defaultExposeForehead: false },
+    { id: 'curly', name: '捲髮', defaultBangs: 'side_swept', defaultExposeForehead: false },
+    { id: 'euro_royal', name: '歐洲宮廷風', defaultBangs: 'forehead_full', defaultExposeForehead: true },
+    { id: 'cn_royal', name: '中國宮廷風', defaultBangs: 'forehead_full', defaultExposeForehead: true },
+    { id: 'student', name: '現代學生風格', defaultBangs: 'airy_blunt', defaultExposeForehead: false },
+    { id: 'ol_style', name: 'OL 風格', defaultBangs: 'half_exposed', defaultExposeForehead: false }
+  ],
+  bangs: [
+    { id: 'forehead_full', name: '全露額頭・無瀏海' },
+    { id: 'half_exposed', name: '微露額頭・中分' },
+    { id: 'airy_blunt', name: '空氣齊瀏海' },
+    { id: 'side_swept', name: '斜分溫柔瀏海' },
+    { id: 'curtain', name: '八字修飾瀏海' },
+    { id: 'hime_cut', name: '華麗公主切' },
+    { id: 'choppy_short', name: '清爽碎短瀏海' },
+    { id: 'slicked_back', name: '俐落後梳髮際' }
+  ],
+  hairLength: [
+    { id: 'short', name: '清爽短髮', scale: 0.65 },
+    { id: 'medium', name: '齊肩中長', scale: 0.85 },
+    { id: 'long', name: '飄逸長髮', scale: 1.0 },
+    { id: 'extra_long', name: '及腰長髮', scale: 1.28 }
   ],
   bodyPresets: [
-    { id: 'petite', name: '嬌小靈動', headScale: 1.08, torsoW: 0.9, armLen: 0.88, armThick: 0.9, legLen: 0.86 },
-    { id: 'slender', name: '纖細修長', headScale: 0.98, torsoW: 0.9, armLen: 1.05, armThick: 0.88, legLen: 1.12 },
-    { id: 'standard', name: '勻稱標準', headScale: 1.0, torsoW: 1.0, armLen: 1.0, armThick: 1.0, legLen: 1.0 },
-    { id: 'athletic', name: '健美挺拔', headScale: 0.94, torsoW: 1.12, armLen: 1.06, armThick: 1.15, legLen: 1.08 }
+    { id: 'slender', name: '纖細修長', headScale: 0.96, torsoW: 0.9, armLen: 1.04, armThick: 0.88, legLen: 1.08 },
+    { id: 'balanced', name: '均衡標準', headScale: 1.0, torsoW: 1.0, armLen: 1.0, armThick: 1.0, legLen: 1.0 },
+    { id: 'petite', name: '嬌小可愛', headScale: 1.12, torsoW: 0.94, armLen: 0.88, armThick: 0.95, legLen: 0.86 },
+    { id: 'athletic', name: '健美英挺', headScale: 0.95, torsoW: 1.12, armLen: 1.06, armThick: 1.12, legLen: 1.05 }
   ]
 };
 
 const GEAR_CATALOG = {
   outfit: [
-    { id: 'classic_hanfu', name: '青衫絳裙漢服', price: 0, icon: '👘', primary: '#2d8a68', secondary: '#7a223b', accent: '#d9a441', desc: '經典交領青衫搭配深絳長裙。' },
-    { id: 'ranger_tunic', name: '俠女短打勁裝', price: 160, icon: '🥋', primary: '#1e3a5f', secondary: '#334155', accent: '#e11d48', desc: '俐落長褲搭配束腳綁腿，方便翻山越嶺。' },
-    { id: 'tang_ruqun', name: '盛唐齊胸仙裙', price: 240, icon: '🧚', primary: '#e11d48', secondary: '#fef3c7', accent: '#f59e0b', desc: '扇形廣袖搭配飄逸懸浮披帛。' },
-    { id: 'cloak_robe', name: '錦衣藥師斗篷', price: 220, icon: '🧥', primary: '#0f766e', secondary: '#1f2937', accent: '#fbbf24', desc: '長袍外罩立體展開式肩背披風。' },
-    { id: 'miao_skirt', name: '百花苗疆短裙', price: 200, icon: '🌺', primary: '#7c3aed', secondary: '#c084fc', accent: '#e2e8f0', desc: '三層蛋糕褶皺短裙與銀飾腰封。' },
-    { id: 'palace_cloud', name: '宮廷雲肩華服', price: 320, icon: '👑', primary: '#991b1b', secondary: '#f59e0b', accent: '#fde68a', desc: '四瓣如意雲肩與優雅魚尾裙擺。' }
+    { id: 'classic_hanfu', name: '青瓷藥師漢服', icon: '👘', price: 0, primary: '#4f9d69', secondary: '#7a2c44', accent: '#c9e4ca', desc: '翠綠交領配絳紅長裙，經典採藥裝束' },
+    { id: 'ranger_tunic', name: '俠女短打勁裝', icon: '🥋', price: 180, primary: '#1e3a5f', secondary: '#334155', accent: '#f59e0b', desc: '俐落束腰短打與綁腿，行動輕盈' },
+    { id: 'tang_ruqun', name: '盛唐齊胸仙裙', icon: '🧚', price: 280, primary: '#e11d48', secondary: '#fef3c7', accent: '#fbbf24', desc: '扇形廣袖搭飄逸披帛，仙氣滿點' },
+    { id: 'cloak_robe', name: '錦衣藥師斗篷', icon: '🧥', price: 240, primary: '#0f766e', secondary: '#fef9c3', accent: '#eab308', desc: '肩背展開防風長斗篷，遠征必備' },
+    { id: 'miao_skirt', name: '百花三層短裙', icon: '💃', price: 260, primary: '#6d28d9', secondary: '#ec4899', accent: '#cbd5e1', desc: '三層波浪蛋糕短裙搭銀飾腰環' },
+    { id: 'palace_cloud', name: '宮廷雲肩魚尾', icon: '👑', price: 380, primary: '#0d9488', secondary: '#f8fafc', accent: '#fbbf24', desc: '四瓣如意雲肩配華貴魚尾長裙' }
   ],
   necklace: [
-    { id: 'none', name: '無項鍊', price: 0, icon: '➖', color: '#94a3b8' },
-    { id: 'red_lock', name: '紅繩平安鎖', price: 0, icon: '🔴', color: '#dc2626' },
-    { id: 'jade_choker', name: '翡翠如意項圈', price: 120, icon: '💚', color: '#10b981' },
-    { id: 'gold_yingluo', name: '赤金長命瓔珞', price: 210, icon: '💛', color: '#f59e0b' }
+    { id: 'none', name: '無項鍊', icon: '🚫', price: 0, color: '#94a3b8' },
+    { id: 'red_lock', name: '赤繩平安鎖', icon: '📿', price: 0, color: '#dc2626', desc: '祈求平安的傳統長命鎖' },
+    { id: 'jade_choker', name: '碧玉玲瓏墜', icon: '💚', price: 120, color: '#10b981', desc: '溫潤翠綠玉石八角吊墜' },
+    { id: 'gold_phoenix', name: '鎏金鳳羽鏈', icon: '✨', price: 190, color: '#f59e0b', desc: '宮廷御賜燦金雕紋項鍊' }
   ],
   earrings: [
-    { id: 'none', name: '無耳環', price: 0, icon: '➖', color: '#94a3b8' },
-    { id: 'pearl_drop', name: '珍珠垂墜耳環', price: 90, icon: '⚪', color: '#f8fafc' },
-    { id: 'jade_tassel', name: '碧玉流蘇耳墜', price: 130, icon: '🟢', color: '#059669' },
-    { id: 'gold_cloud', name: '赤金祥雲耳環', price: 180, icon: '✨', color: '#fbbf24' }
+    { id: 'none', name: '無耳環', icon: '🚫', price: 0, color: '#94a3b8' },
+    { id: 'pearl_drop', name: '東海珍珠墜', icon: '🦪', price: 100, color: '#f8fafc', desc: '隨步伐輕晃的圓潤明珠' },
+    { id: 'jade_tassel', name: '翡翠流蘇墜', icon: '🟢', price: 150, color: '#10b981', desc: '靈動搖曳的翠玉長流蘇' },
+    { id: 'gold_cloud', name: '祥雲赤珠墜', icon: '🔴', price: 180, color: '#fbbf24', desc: '祥雲金環點綴紅寶石' }
   ],
   bracelet: [
-    { id: 'none', name: '無手鍊', price: 0, icon: '➖', color: '#94a3b8' },
-    { id: 'jade_bangle', name: '溫潤青玉圓鐲', price: 80, icon: '🟢', color: '#34d399' },
-    { id: 'red_bell', name: '紅繩金鈴手鍊', price: 110, icon: '🔔', color: '#ef4444' },
-    { id: 'amethyst_beads', name: '紫晶星芒手串', price: 150, icon: '🟣', color: '#a855f7' }
+    { id: 'none', name: '無手鍊', icon: '🚫', price: 0, color: '#94a3b8' },
+    { id: 'jade_bangle', name: '羊脂翡翠鐲', icon: '🟢', price: 90, color: '#34d399', desc: '散發淡淡光澤的翠玉手鐲' },
+    { id: 'gold_cuff', name: '赤金如意環', icon: '🌟', price: 140, color: '#fbbf24', desc: '雕花赤金開口寬版手環' },
+    { id: 'coral_beads', name: '南海紅珊瑚', icon: '❤️', price: 160, color: '#f43f5e', desc: '鮮豔奪目的紅珊瑚串珠' }
   ],
   ring: [
-    { id: 'none', name: '無戒指', price: 0, icon: '➖', color: '#94a3b8' },
-    { id: 'emerald_ring', name: '翠玉寶石戒', price: 90, icon: '💚', color: '#10b981' },
-    { id: 'amber_ring', name: '琥珀赤金戒', price: 120, icon: '🟠', color: '#f59e0b' },
-    { id: 'phoenix_ring', name: '琉璃鳳羽戒', price: 190, icon: '💎', color: '#38bdf8' }
+    { id: 'none', name: '無戒指', icon: '🚫', price: 0, color: '#94a3b8' },
+    { id: 'ruby_ring', name: '赤焰紅寶戒', icon: '💍', price: 110, color: '#e11d48', desc: '閃耀火紅光澤的八面寶戒' },
+    { id: 'emerald_ring', name: '青冥翡翠戒', icon: '💚', price: 130, color: '#10b981', desc: '翠綠透亮的薬師靈戒' },
+    { id: 'sapphire_ring', name: '星海藍寶戒', icon: '💙', price: 150, color: '#3b82f6', desc: '如深海星光般的藍寶戒' }
   ],
   headwear: [
-    { id: 'none', name: '無頭飾', price: 0, icon: '➖' },
-    { id: 'blue_ribbon', name: '靛藍蝴蝶結', price: 0, icon: '🎀' },
-    { id: 'jade_pin', name: '白玉靈鶴髮簪', price: 110, icon: '📍' },
-    { id: 'gold_crown', name: '金步搖鳳冠', price: 260, icon: '👑' },
-    { id: 'bamboo_hat', name: '竹編江湖斗笠', price: 140, icon: '👒' },
-    { id: 'plum_wreath', name: '紅梅花環', price: 150, icon: '🌸' }
+    { id: 'none', name: '無頭飾', icon: '🚫', price: 0 },
+    { id: 'blue_ribbon', name: '靛藍蝴蝶結', icon: '🎀', price: 0, desc: '樸實清新的布製髮帶' },
+    { id: 'jade_pin', name: '翡翠玉步搖', icon: '📍', price: 120, desc: '斜插於髮髻的溫潤玉簪' },
+    { id: 'gold_crown', name: '鳳翎金冠', icon: '👑', price: 240, desc: '尊貴耀眼的鎏金小冠' },
+    { id: 'bamboo_hat', name: '煙雨斗笠', icon: '👒', price: 100, desc: '行俠仗義採藥遮雨必備' },
+    { id: 'plum_wreath', name: '寒梅花環', icon: '🌺', price: 160, desc: '六朵紅梅編織的精緻花圈' }
   ],
   shoes: [
-    { id: 'cloth_green', name: '墨綠平底布鞋', price: 0, icon: '🥿', color: '#1c4f49' },
-    { id: 'cloud_embroidered', name: '雲頭繡花鞋', price: 90, icon: '👠', color: '#b91c1c' },
-    { id: 'leather_boots', name: '烏皮快靴', price: 140, icon: '🥾', color: '#3f2e21' },
-    { id: 'gold_official', name: '金邊皂履', price: 170, icon: '👞', color: '#1e293b' },
-    { id: 'lotus_immortal', name: '玉蓮仙履', price: 220, icon: '✨', color: '#e2e8f0' }
+    { id: 'cloth_green', name: '墨綠布履', icon: '🥿', price: 0, color: '#1c4f49', desc: '輕便舒適的平底採藥鞋' },
+    { id: 'leather_boots', name: '行旅高筒靴', icon: '🥾', price: 120, color: '#5c3a21', desc: '耐走防水的皮革長靴' },
+    { id: 'cloud_embroidered', name: '繡花祥雲履', icon: '👟', price: 150, color: '#be123c', desc: '精緻繡紋的翹頭繡鞋' },
+    { id: 'lotus_immortal', name: '金蓮仙履', icon: '✨', price: 210, color: '#f59e0b', desc: '踏雪無痕的金色仙家鞋' }
   ],
   basket: [
-    { id: 'bamboo_back', name: '竹編採藥背簍', price: 0, icon: '🧺', color: '#a16207' },
-    { id: 'rattan_herb', name: '藤編百草筐', price: 100, icon: '🪴', color: '#b45309' },
-    { id: 'rosewood_box', name: '紫檀雕花藥匣', price: 190, icon: '📦', color: '#581c2c' },
-    { id: 'gourd_pack', name: '仙露葫蘆背壺', price: 160, icon: '🍶', color: '#d97706' },
-    { id: 'gold_cage', name: '金絲神農寶籠', price: 280, icon: '✨', color: '#eab308' }
+    { id: 'none', name: '無背簍', icon: '🚫', price: 0, color: '#94a3b8' },
+    { id: 'bamboo_back', name: '竹編採藥簍', icon: '🧺', price: 0, color: '#a16207', desc: '雙肩背負的傳統竹編籃' },
+    { id: 'gourd_pack', name: '靈丹紅繩葫蘆', icon: '🏺', price: 140, color: '#d97706', desc: '能保存仙藥香氣的大葫蘆' },
+    { id: 'rosewood_box', name: '紫檀百草箱', icon: '🧰', price: 200, color: '#7c2d12', desc: '太醫院標準分格木藥箱' },
+    { id: 'gold_cage', name: '御用金邊藥匣', icon: '📦', price: 280, color: '#b45309', desc: '鑲金邊的皇家珍貴藥匣' }
   ]
 };
 
 const SHOP_ITEMS = [
-  { id: 'heal_powder', name: '回春藥散', price: 35, icon: '🧪', desc: '回復出戰藥師 1.5 點氣血。' },
-  { id: 'full_elixir', name: '九轉還魂丹', price: 80, icon: '💊', desc: '立即將氣血補滿至 3.0 點。' },
-  { id: 'hint_talisman', name: '明目神符', price: 50, icon: '📜', desc: '排除 1 個錯誤選項，或顯示拼字首字母。' },
-  { id: 'slow_flute', name: '慢速聆音笛', price: 40, icon: '🪈', desc: '以超清晰慢速重播目前題目發音。' },
-  { id: 'lucky_charm', name: '雙倍聚寶符', price: 90, icon: '🧿', desc: '本場戰鬥勝利金幣獎勵翻倍！' }
+  { id: 'heal_powder', name: '回春藥散', icon: '🧪', price: 40, desc: '戰鬥中回復 1.5 點氣血' },
+  { id: 'full_elixir', name: '九轉還魂丹', icon: '💊', price: 90, desc: '戰鬥中將氣血完全補滿' },
+  { id: 'hint_talisman', name: '明目神符', icon: '📜', price: 50, desc: '排除 1 個錯誤選項或提示首字母' },
+  { id: 'slow_flute', name: '清風玉笛', icon: '🪈', price: 30, desc: '慢速清晰重播目前題目發音' },
+  { id: 'lucky_charm', name: '聚寶香囊', icon: '🧿', price: 80, desc: '本場戰鬥勝利金幣翻倍' }
 ];
 
 const HERB_REGIONS = [
   {
-    id: 'dongbei', name: '關東長白', sub: '東北地區',
-    pinX: 745, pinY: 165, bgTint: '#bae6fd', skyColor: 0xcbe8f6, groundColor: 0x9ec5c0,
-    musicName: '雪嶺古箏', bpm: 92, scale: [261.6, 293.7, 329.6, 392.0, 440.0, 523.3],
-    terrain: '長白山脈、松花江、黑土地東北平原',
-    fact: '位於中國最東北方，緯度高、冬季寒冷雪深，土壤肥沃的黑土地盛產「東北三寶」。',
+    id: 'dongbei',
+    name: '關東長白',
+    sub: '東北地區',
+    pinX: 715,
+    pinY: 162,
+    terrain: '長白山、松花江、黑土地平原',
+    fact: '位於中國最東北方，冬季寒冷雪深，土壤肥沃的黑土地是著名的東北三寶產地。',
+    musicName: '煙雨古箏園',
+    bpm: 82,
+    groundColor: 0xcbd5e1,
     herbs: [
       { id: 'ginseng', name: '百年野山參', icon: '🥕' },
       { id: 'lingzhi', name: '長白紅靈芝', icon: '🍄' }
     ],
     beasts: [
-      { id: 'fuzhu', name: '夫諸', element: '水行', color: 0x38bdf8, shape: 'deer' },
-      { id: 'baize', name: '白澤', element: '金行', color: 0xe2e8f0, shape: 'qilin' }
+      { name: '夫諸', element: '水行', color: 0x60a5fa, shape: 'deer' },
+      { name: '白澤', element: '金行', color: 0xe2e8f0, shape: 'deer' }
     ]
   },
   {
-    id: 'zhongyuan', name: '中原洛陽', sub: '華北・中原',
-    pinX: 590, pinY: 315, bgTint: '#fde68a', skyColor: 0xf6e6c3, groundColor: 0xb99a69,
-    musicName: '洛陽編鐘', bpm: 84, scale: [220.0, 261.6, 293.7, 329.6, 392.0, 440.0],
-    terrain: '黃河中下游、華北平原、秦嶺以北',
-    fact: '黃河在此形成壯觀的「幾」字形拐彎，是中華文明發祥地，氣候四季分明。',
+    id: 'zhongyuan',
+    name: '中原洛陽',
+    sub: '黃河中下游',
+    pinX: 545,
+    pinY: 305,
+    terrain: '華北平原、黃土高原、秦嶺、黃河',
+    fact: '中華文明的重要發源地，黃河在此呈現「几」字形往東流注入渤海，四季分明。',
+    musicName: '江南市集琵琶',
+    bpm: 112,
+    groundColor: 0xd6b88d,
     herbs: [
-      { id: 'yam', name: '懷慶鐵棍山藥', icon: '🥖' },
-      { id: 'honeysuckle', name: '中原金銀花', icon: '🌼' }
+      { id: 'peony', name: '洛陽牡丹皮', icon: '🌸' },
+      { id: 'rehmannia', name: '懷慶熟地黃', icon: '🥔' }
     ],
     beasts: [
-      { id: 'bifang', name: '畢方', element: '火行', color: 0xef4444, shape: 'bird' },
-      { id: 'qilin', name: '祥瑞麒麟', element: '土行', color: 0xd97706, shape: 'qilin' }
+      { name: '畢方', element: '火行', color: 0xef4444, shape: 'bird' },
+      { name: '九尾狐', element: '火行', color: 0xfb7185, shape: 'fox' }
     ]
   },
   {
-    id: 'bashu', name: '巴蜀青城', sub: '西南四川盆地',
-    pinX: 470, pinY: 405, bgTint: '#a7f3d0', skyColor: 0xc2e6d3, groundColor: 0x5c8b68,
-    musicName: '蜀道竹笛', bpm: 98, scale: [293.7, 329.6, 392.0, 440.0, 523.3, 587.3],
-    terrain: '四川盆地、岷江、青城山與大巴山',
-    fact: '四周被高山環繞，地形封閉溫暖濕潤，素有「天府之國」美稱，也是大熊貓的家鄉。',
+    id: 'bashu',
+    name: '巴蜀青城',
+    sub: '西南盆地',
+    pinX: 405,
+    pinY: 405,
+    terrain: '四川盆地、青藏高原東緣、長江上游',
+    fact: '四周環山、中間低平如盆，氣候濕潤有「天府之國」美稱，也是大熊貓的家鄉。',
+    musicName: '絲路大漠胡琴',
+    bpm: 96,
+    groundColor: 0x4d7c59,
     herbs: [
-      { id: 'cordyceps', name: '雪域冬蟲夏草', icon: '🌾' },
-      { id: 'fritillary', name: '青城川貝母', icon: '🧅' }
+      { id: 'cordyceps', name: '青城雪蟲草', icon: '🐛' },
+      { id: 'chuanxiong', name: '蜀地川芎', icon: '🍃' }
     ],
     beasts: [
-      { id: 'shitieshou', name: '食鐵獸', element: '土行', color: 0x334155, shape: 'bear' },
-      { id: 'ninetails', name: '青丘九尾狐', element: '火行', color: 0xf43f5e, shape: 'fox' }
+      { name: '食鐵獸', element: '土行', color: 0x334155, shape: 'bear' },
+      { name: '青鸞', element: '木行', color: 0x10b981, shape: 'bird' }
     ]
   },
   {
-    id: 'jiangnan', name: '江南蘇杭', sub: '華東水鄉',
-    pinX: 695, pinY: 385, bgTint: '#bbf7d0', skyColor: 0xd1fae5, groundColor: 0x6ea88b,
-    musicName: '煙雨琵琶', bpm: 78, scale: [261.6, 293.7, 329.6, 392.0, 440.0, 523.3],
-    terrain: '長江下游三角洲、太湖平原、錢塘江',
-    fact: '河網密布、湖泊眾多，氣候溫潤多雨，自古以「魚米之鄉」與園林絲綢聞名。',
+    id: 'jiangnan',
+    name: '江南蘇杭',
+    sub: '長江下游',
+    pinX: 672,
+    pinY: 396,
+    terrain: '長江中下游平原、太湖、西湖、京杭大運河',
+    fact: '位於長江下游與東海之濱，河湖密布、雨量豐沛，自古就是魚米之鄉與絲綢重鎮。',
+    musicName: '煙雨古箏園',
+    bpm: 86,
+    groundColor: 0x6ea88b,
     herbs: [
-      { id: 'chrysanthemum', name: '杭白仙菊', icon: '💮' },
-      { id: 'longjing', name: '龍井靈葉', icon: '🍃' }
+      { id: 'chrysanthemum', name: '杭白菊', icon: '🌼' },
+      { id: 'lotus_seed', name: '太湖湘蓮子', icon: '🪷' }
     ],
     beasts: [
-      { id: 'jiaoren', name: '南海鮫人', element: '水行', color: 0x06b6d4, shape: 'merfolk' },
-      { id: 'qinglong', name: '東方青龍', element: '木行', color: 0x10b981, shape: 'dragon' }
+      { name: '鮫人', element: '水行', color: 0x38bdf8, shape: 'deer' },
+      { name: '騰蛇', element: '水行', color: 0x06b6d4, shape: 'dragon' }
     ]
   },
   {
-    id: 'lingnan', name: '嶺南百越', sub: '華南熱帶沿海',
-    pinX: 615, pinY: 515, bgTint: '#fecaca', skyColor: 0xfde2d4, groundColor: 0x739c5d,
-    musicName: '嶺南揚琴', bpm: 112, scale: [329.6, 392.0, 440.0, 493.9, 587.3, 659.3],
-    terrain: '珠江三角洲、南嶺、南海與海南島',
-    fact: '位於中國最南方、鄰近熱帶與南海，雨量充沛、物產豐富，是海上絲綢之路起點。',
+    id: 'lingnan',
+    name: '嶺南百越',
+    sub: '華南珠江',
+    pinX: 575,
+    pinY: 495,
+    terrain: '南嶺以南、珠江三角洲、南海沿岸、海南島',
+    fact: '位於中國最南端，屬於亞熱帶與熱帶季風氣候，終年溫暖多雨，盛產柑橘與荔枝。',
+    musicName: '江南市集琵琶',
+    bpm: 118,
+    groundColor: 0x2f855a,
     herbs: [
-      { id: 'chenpi', name: '十年老陳皮', icon: '🍊' },
-      { id: 'agarwood', name: '嶺南沉香木', icon: '🪵' }
+      { id: 'tangerine', name: '新會老陳皮', icon: '🍊' },
+      { id: 'lychee_core', name: '百越荔枝核', icon: '🍒' }
     ],
     beasts: [
-      { id: 'zhuque', name: '南方朱雀', element: '火行', color: 0xf97316, shape: 'bird' },
-      { id: 'bifang2', name: '丹羽畢方', element: '火行', color: 0xdc2626, shape: 'bird' }
+      { name: '朱雀', element: '火行', color: 0xf97316, shape: 'bird' },
+      { name: '陸吾', element: '金行', color: 0xfbbf24, shape: 'fox' }
     ]
   },
   {
-    id: 'xiyu', name: '西域崑崙', sub: '西北高原盆地',
-    pinX: 255, pinY: 265, bgTint: '#fed7aa', skyColor: 0xf1dbc1, groundColor: 0xc29361,
-    musicName: '絲路胡琴', bpm: 102, scale: [220.0, 261.6, 311.1, 329.6, 392.0, 440.0],
-    terrain: '塔里木盆地、崑崙山脈、天山與絲路綠洲',
-    fact: '中國面積最遼闊的西北地區，有高山雪峰也有沙漠戈壁，是古代絲綢之路必經之地。',
+    id: 'xiyu',
+    name: '西域崑崙',
+    sub: '西北內陸',
+    pinX: 235,
+    pinY: 255,
+    terrain: '天山、崑崙山、塔克拉瑪干沙漠、絲綢之路',
+    fact: '深居內陸、降水稀少，晝夜溫差大，古代商隊會沿著天山腳下的綠洲往來東西方。',
+    musicName: '絲路大漠胡琴',
+    bpm: 104,
+    groundColor: 0xd4a373,
     herbs: [
-      { id: 'snowlotus', name: '天山雪蓮', icon: '🪷' },
-      { id: 'cistanche', name: '漠北肉蓯蓉', icon: '🌵' }
+      { id: 'goji', name: '崑崙黑枸杞', icon: '🫐' },
+      { id: 'snow_lotus', name: '天山雪蓮', icon: '❄️' }
     ],
     beasts: [
-      { id: 'luwu', name: '崑崙陸吾', element: '金行', color: 0xeab308, shape: 'qilin' },
-      { id: 'xiwangmu', name: '西山瑤姬', element: '水行', color: 0x8b5cf6, shape: 'merfolk' }
+      { name: '青鳥', element: '木行', color: 0x22d3ee, shape: 'bird' },
+      { name: '白虎', element: '金行', color: 0xf8fafc, shape: 'fox' }
     ]
   },
   {
-    id: 'donghai', name: '東海蓬萊', sub: '東部海洋與台灣海峽',
-    pinX: 805, pinY: 430, bgTint: '#bfdbfe', skyColor: 0xbfdbfe, groundColor: 0x3b82f6,
-    musicName: '東海潮音', bpm: 88, scale: [261.6, 329.6, 349.2, 392.0, 493.9, 523.3],
-    terrain: '山東半島、東海海域與台灣島周邊',
-    fact: '涵蓋中國東部廣闊海岸線與島嶼，海流交會漁產豐富，自古流傳海上仙山傳說。',
+    id: 'donghai',
+    name: '東海蓬萊',
+    sub: '山東與海岸',
+    pinX: 720,
+    pinY: 295,
+    terrain: '山東半島、黃海、東海沿岸與台灣海峽',
+    fact: '面向黃海與東海，自古傳說海上仙山蓬萊就在附近，也是中國古代重要的航海門戶。',
+    musicName: '月夜書齋輕琴',
+    bpm: 74,
+    groundColor: 0x5299a3,
     herbs: [
-      { id: 'penglai', name: '蓬萊仙露草', icon: '🌿' },
-      { id: 'coral', name: '東海珊瑚玉', icon: '🪸' }
+      { id: 'ambergris', name: '蓬萊龍涎香', icon: '🐚' },
+      { id: 'sea_pearl', name: '東海仙明珠', icon: '🦪' }
     ],
     beasts: [
-      { id: 'yinglong', name: '應龍', element: '水行', color: 0x2563eb, shape: 'dragon' },
-      { id: 'kunpeng', name: '北冥鯤鵬', element: '水行', color: 0x0ea5e9, shape: 'bird' }
+      { name: '青龍', element: '木行', color: 0x2dd4bf, shape: 'dragon' },
+      { name: '應龍', element: '水行', color: 0xf59e0b, shape: 'dragon' }
     ]
   }
 ];
 
-const FOUR_PERILS = [
-  { name: '上古凶獸・饕餮', element: '土行', color: 0x7f1d1d },
-  { name: '上古凶獸・窮奇', element: '火行', color: 0x9a3412 },
-  { name: '上古凶獸・混沌', element: '暗影', color: 0x4c1d95 },
-  { name: '上古凶獸・相柳', element: '毒水', color: 0x115e59 }
-];
-
 const GEO_QUIZ_BANK = [
-  { q: '哪一條大河在中國北方流經中原地區，形成像「幾」字一樣的大拐彎？', opts: ['黃河', '珠江', '松花江'], ans: 0, tip: '黃河發源於青藏高原，中游形成著名的「幾」字形拐彎！' },
-  { q: '有「天府之國」美稱，而且是大熊貓家鄉的地形是哪一個盆地？', opts: ['塔里木盆地', '四川盆地', '柴達木盆地'], ans: 1, tip: '四川盆地四周被高山環繞，氣候溫潤物產豐富！' },
-  { q: '中國最東北方、盛產人參與靈芝的著名山脈是？', opts: ['長白山', '南嶺', '喜馬拉雅山'], ans: 0, tip: '長白山位於東北地區，冬季白雪皚皚！' },
-  { q: '哪一條河流位在中國南方，注入南海並形成繁華的三角洲？', opts: ['黃河', '松花江', '珠江'], ans: 2, tip: '珠江流經嶺南百越地區，匯入南海。' },
-  { q: '古代「絲綢之路」通往西域時，會經過以下哪一座高大山脈？', opts: ['長白山', '天山', '武夷山'], ans: 1, tip: '天山橫亙西北邊疆，山頂終年積雪，盛產天山雪蓮！' },
-  { q: '中國大陸整體地圖輪廓，常被小學生比喻成像哪一種動物？', opts: ['雄雞', '海豚', '長頸鹿'], ans: 0, tip: '東北像雞冠與雞頭，華東像雞胸，新疆像雞尾！' }
+  {
+    q: '中國最長的河流，流經巴蜀與江南後注入東海的是哪一條河？',
+    opts: ['長江', '黃河', '珠江'],
+    ans: 0,
+    tip: '長江全長超過 6300 公里，是中國第一大河、世界第三長河！'
+  },
+  {
+    q: '在中原呈現大大的「几」字形、最終注入渤海的是哪一條母親河？',
+    opts: ['松花江', '黃河', '珠江'],
+    ans: 1,
+    tip: '黃河中游流經黃土高原挾帶泥沙，使河水呈黃褐色。'
+  },
+  {
+    q: '素有「天府之國」美稱，而且是大熊貓家鄉的是哪個地形區？',
+    opts: ['四川盆地', '塔克拉瑪干沙漠', '長白山'],
+    ans: 0,
+    tip: '巴蜀地區（四川盆地）四周高、中間低，氣候溫潤非常適合農耕。'
+  },
+  {
+    q: '中國最南端、四面環海的最大熱帶島嶼之一（位於大陸南海邊緣）是？',
+    opts: ['台灣島', '海南島', '崇明島'],
+    ans: 1,
+    tip: '地圖最南方的圓形島嶼是海南島，再往南便是廣闊的南海！'
+  },
+  {
+    q: '古代商隊運送絲綢、藥材往來西方必經的「絲綢之路」位於中國哪個方位？',
+    opts: ['東北方', '東南方', '西北方'],
+    ans: 2,
+    tip: '西北方的西域擁有沙漠、天山與珍貴的綠洲驛站。'
+  },
+  {
+    q: '被稱為「東北三寶」之一的人參，主要產自哪座山脈附近？',
+    opts: ['長白山', '秦嶺', '喜馬拉雅山'],
+    ans: 0,
+    tip: '長白山位於中國最東北方，森林茂密、冬季白雪皚皚。'
+  },
+  {
+    q: '劃分中國南北方地理與氣候最重要的天然分界山脈是？',
+    opts: ['天山', '秦嶺', '長白山'],
+    ans: 1,
+    tip: '秦嶺以北偏乾冷適合小麥，以南溫暖多雨適合種植水稻。'
+  },
+  {
+    q: '連結北方與江南蘇杭、古代運送糧食與藥材的黃金水道是？',
+    opts: ['京杭大運河', '雅魯藏布江', '塔里木河'],
+    ans: 0,
+    tip: '京杭大運河是世界上里程最長、開鑿最早的古代運河之一。'
+  }
 ];
 
-// ============================================================================
-// 1B. TEN NEW STAGES CATALOG & DATA BANKS
-// ============================================================================
 const STAGE_CATALOG = [
-  { id: 'alchemy', icon: '🔥', name: '1. 煉丹爐・本草配方配對', tag: '限時煉丹', desc: '聽英語發音丟入正確藥材升溫煉丹，滿爐產出回春藥散與金幣！' },
-  { id: 'sorting', icon: '🗄️', name: '2. 百草分揀・宮廷急單', tag: '快節奏分類', desc: '將捲軸快速分進藥櫃（現在式 vs 過去式／動物食物場所動作）。' },
-  { id: 'lantern', icon: '🏮', name: '3. 山海謎閣・燈籠猜字', tag: '克漏字點燈', desc: '英語句型挖空填空，連對 5 題點亮整排紅燈籠奪稀有獎勵！' },
-  { id: 'canal', icon: '⛵', name: '4. 漕運商船・運河護航戰', tag: '守塔防禦', desc: '沿大運河航行，快答單字發射玉符擊退靠近的水妖守護商貨！' },
-  { id: 'silkroad', icon: '🐫', name: '5. 絲路商隊・大漠綠洲尋寶', tag: '擲骰棋盤', desc: '從長安出發擲骰橫越絲路，踩寶箱、綠洲、商人與沙塵暴！' },
-  { id: 'clinic', icon: '🩺', name: '6. 醫館問診・望聞問切', tag: '情境對話', desc: '替百姓與靈獸英語看診，選對回應與處方賺取「醫德錦旗」！' },
-  { id: 'tower', icon: '🗼', name: '7. 錯題心魔塔・伏魔試煉', tag: '錯題雙倍賞', desc: '自動收集答錯單字化為心魔，層層淨化領取雙倍金幣！' },
-  { id: 'pets', icon: '🥚', name: '8. 仙獸孵化屋・靈寵養成', tag: '3D 助戰', desc: '答題與餵食藥材孵化神獸，出戰時變身 3D 隨行靈寵並提供技能！' },
-  { id: 'exam', icon: '🏆', name: '9. 京城御試殿・雙人同樂', tag: 'Chun×Yuyu', desc: '支援「雙人接力衝刺」與「狀元搶答競速」，兩位帳號同步領獎！' },
-  { id: 'festival', icon: '🌸', name: '10. 四季節氣祭典', tag: '限定活動', desc: '依現實月份切換春櫻/端陽/中秋/冬雪祭典，通關領取節氣豪禮！' }
+  { id: 'alchemy', icon: '⚗️', name: '煉丹爐・本草配方', desc: '45秒聽音辨字煉仙丹，純聽音模式享雙倍爐火與獎勵！', tag: '限時聽音' },
+  { id: 'sorting', icon: '🗄️', name: '百草分揀・宮廷急單', desc: '快速分類「現在式 vs 過去式」或「四大主題藥櫃」。', tag: '分類速答' },
+  { id: 'lantern', icon: '🏮', name: '山海謎閣・燈籠猜字', desc: '月夜句型克漏字，連點五盞紅燈籠領取白澤賞金。', tag: '句型填空' },
+  { id: 'canal', icon: '⛵', name: '漕運商船・運河護航', desc: '沿大運河發射玉符擊退水妖，守護藥船平安抵杭！', tag: '守塔防禦' },
+  { id: 'silkroad', icon: '🐫', name: '絲路商隊・大漠尋寶', desc: '16站擲骰大冒險！綠洲補給、胡商贈金、躲避沙塵暴。', tag: '擲骰棋盤' },
+  { id: 'clinic', icon: '🩺', name: '醫館問診・望聞問切', desc: '替百姓與靈獸聽診對答，開對藥方賺取醫德錦旗！', tag: '情境對話' },
+  { id: 'tower', icon: '🗼', name: '錯題心魔塔・伏魔', desc: '自動收錄答錯單字！層層淨化心魔領雙倍金幣。', tag: '弱點複習' },
+  { id: 'pets', icon: '🥚', name: '仙獸孵化屋・靈寵', desc: '答題與餵食藥材孵化 3D 隨行迷你神獸，陪你並肩作戰！', tag: '長期養成' },
+  { id: 'exam', icon: '🏆', name: '京城御試殿・雙人賽', desc: 'Chun × Yuyu 同機「雙人接力」或「狀元競速」同步入帳！', tag: '雙人同樂' },
+  { id: 'festival', icon: '🌸', name: '四季節氣祭典', desc: '依現實月份切換四季飄落特效，首通贏取九轉還魂丹！', tag: '限定活動' }
 ];
 
 const PET_CATALOG = [
-  { id: 'ninetails', name: '青丘小狐', icon: '🦊', color: 0xf43f5e, shape: 'fox', element: '火行', req: 15, buffDesc: '戰鬥勝利金幣 +30%' },
-  { id: 'panda', name: '食鐵胖達', icon: '🐼', color: 0x334155, shape: 'bear', element: '土行', req: 20, buffDesc: '每場戰鬥抵擋 1 次傷害' },
-  { id: 'bifang', name: '赤羽畢方', icon: '🦅', color: 0xef4444, shape: 'bird', element: '火行', req: 25, buffDesc: '答對額外造成 +0.5 傷害' }
+  { id: 'ninetails', name: '青丘小狐', icon: '🦊', req: 12, color: 0xf472b6, shape: 'fox', buffDesc: '採藥勝利金幣 +30%' },
+  { id: 'panda', name: '食鐵胖達', icon: '🐼', req: 18, color: 0x334155, shape: 'bear', buffDesc: '每場自動抵擋 1 次傷害' },
+  { id: 'bifang', name: '赤羽畢方', icon: '🦅', req: 24, color: 0xef4444, shape: 'bird', buffDesc: '每次答對額外造成 +0.5 傷害' }
 ];
 
 const SORTING_BANKS = {
   tense: {
-    title: '時態急單（現在式 vs 過去式）',
+    title: '⏱️ 太醫院時態急單（分清現在式與過去式）',
     cats: [
-      { id: 'present', label: '🌿 現在式 / 原形', cls: 'bg-emerald-700 hover:bg-emerald-600 border-emerald-300' },
-      { id: 'past', label: '📜 過去式', cls: 'bg-amber-700 hover:bg-amber-600 border-amber-300' }
+      { id: 'present', label: '🌱 現在式 / 原形', cls: 'bg-emerald-700 border-emerald-300 hover:bg-emerald-600' },
+      { id: 'past', label: '📜 過去式', cls: 'bg-amber-700 border-amber-300 hover:bg-amber-600' }
     ],
     cards: [
-      { eng: 'every day', chn: '每天', cat: 'present' },
-      { eng: 'yesterday', chn: '昨天', cat: 'past' },
-      { eng: 'every night', chn: '每晚', cat: 'present' },
-      { eng: 'last night', chn: '昨天晚上', cat: 'past' },
-      { eng: 'an hour ago', chn: '一小時前', cat: 'past' },
-      { eng: 'every week', chn: '每週', cat: 'present' },
-      { eng: 'two days ago', chn: '兩天前', cat: 'past' },
-      { eng: 'last Friday', chn: '上週五', cat: 'past' },
-      { eng: 'On Mondays', chn: '每逢星期一', cat: 'present' },
-      { eng: 'cook', chn: '煮 (原形)', cat: 'present' },
-      { eng: 'cooked', chn: '煮 (+ed)', cat: 'past' },
-      { eng: 'watch', chn: '觀看 (原形)', cat: 'present' },
-      { eng: 'watched', chn: '觀看 (+ed)', cat: 'past' },
-      { eng: 'study', chn: '學習 (原形)', cat: 'present' },
-      { eng: 'studied', chn: '學習 (去y+ied)', cat: 'past' },
-      { eng: 'go', chn: '去 (原形)', cat: 'present' },
-      { eng: 'went', chn: '去 (不規則)', cat: 'past' },
-      { eng: 'buy', chn: '買 (原形)', cat: 'present' },
-      { eng: 'bought', chn: '買 (不規則)', cat: 'past' },
-      { eng: 'eat', chn: '吃 (原形)', cat: 'present' },
-      { eng: 'stop', chn: '停止 (原形)', cat: 'present' },
-      { eng: 'stopped', chn: '停止 (雙寫+ed)', cat: 'past' },
-      { eng: 'chat', chn: '聊天 (原形)', cat: 'present' },
-      { eng: 'chatted', chn: '聊天 (雙寫+ed)', cat: 'past' }
+      { eng: "every day", chn: "每天", cat: "present" },
+      { eng: "yesterday", chn: "昨天", cat: "past" },
+      { eng: "every night", chn: "每晚", cat: "present" },
+      { eng: "last night", chn: "昨天晚上", cat: "past" },
+      { eng: "two days ago", chn: "兩天前", cat: "past" },
+      { eng: "every weekend", chn: "每個週末", cat: "present" },
+      { eng: "last Friday", chn: "上週五", cat: "past" },
+      { eng: "On Mondays", chn: "每逢星期一", cat: "present" },
+      { eng: "cleaned", chn: "打掃 (過去)", cat: "past" },
+      { eng: "cook", chn: "煮飯 (原形)", cat: "present" },
+      { eng: "watched", chn: "觀看 (過去)", cat: "past" },
+      { eng: "study", chn: "讀書 (原形)", cat: "present" },
+      { eng: "studied", chn: "讀書 (過去)", cat: "past" },
+      { eng: "went", chn: "去 (過去)", cat: "past" },
+      { eng: "play", chn: "玩耍 (原形)", cat: "present" },
+      { eng: "stopped", chn: "停止 (過去)", cat: "past" },
+      { eng: "planned", chn: "計畫 (過去)", cat: "past" },
+      { eng: "did", chn: "做 (過去)", cat: "past" }
     ]
   },
   themes: {
-    title: '百草分類（動物 / 食物 / 場所 / 動作）',
+    title: '🌿 百草四類急單（動物 / 食物 / 場所 / 動作）',
     cats: [
-      { id: 'animal', label: '🐾 動物', cls: 'bg-emerald-700 hover:bg-emerald-600 border-emerald-300' },
-      { id: 'food', label: '🍎 食物', cls: 'bg-rose-700 hover:bg-rose-600 border-rose-300' },
-      { id: 'place', label: '🏛️ 場所', cls: 'bg-sky-700 hover:bg-sky-600 border-sky-300' },
-      { id: 'action', label: '🏃 動作', cls: 'bg-amber-700 hover:bg-amber-600 border-amber-300' }
+      { id: 'animal', label: '🐾 動物', cls: 'bg-emerald-700 border-emerald-300 hover:bg-emerald-600' },
+      { id: 'food', label: '🥟 食物', cls: 'bg-rose-700 border-rose-300 hover:bg-rose-600' },
+      { id: 'place', label: '🏛️ 場所', cls: 'bg-sky-700 border-sky-300 hover:bg-sky-600' },
+      { id: 'action', label: '⚡ 動作', cls: 'bg-amber-700 border-amber-300 hover:bg-amber-600' }
     ],
     cards: [
-      { eng: 'rabbit', chn: '兔子', cat: 'animal' },
-      { eng: 'dolphin', chn: '海豚', cat: 'animal' },
-      { eng: 'penguin', chn: '企鵝', cat: 'animal' },
-      { eng: 'giraffe', chn: '長頸鹿', cat: 'animal' },
-      { eng: 'hamburger', chn: '漢堡', cat: 'food' },
-      { eng: 'strawberry', chn: '草莓', cat: 'food' },
-      { eng: 'cookies', chn: '餅乾', cat: 'food' },
-      { eng: 'chocolate', chn: '巧克力', cat: 'food' },
-      { eng: 'library', chn: '圖書館', cat: 'place' },
-      { eng: 'museum', chn: '博物館', cat: 'place' },
-      { eng: 'hospital', chn: '醫院', cat: 'place' },
-      { eng: 'bakery', chn: '麵包店', cat: 'place' },
-      { eng: 'swimming', chn: '游泳', cat: 'action' },
-      { eng: 'dance', chn: '跳舞', cat: 'action' },
-      { eng: 'exercise', chn: '運動', cat: 'action' },
-      { eng: 'read a book', chn: '看書', cat: 'action' }
+      { eng: "elephant", chn: "大象", cat: "animal" },
+      { eng: "penguin", chn: "企鵝", cat: "animal" },
+      { eng: "dolphin", chn: "海豚", cat: "animal" },
+      { eng: "koala", chn: "無尾熊", cat: "animal" },
+      { eng: "hamburger", chn: "漢堡", cat: "food" },
+      { eng: "strawberry", chn: "草莓", cat: "food" },
+      { eng: "watermelon", chn: "西瓜", cat: "food" },
+      { eng: "noodles", chn: "麵條", cat: "food" },
+      { eng: "library", chn: "圖書館", cat: "place" },
+      { eng: "museum", chn: "博物館", cat: "place" },
+      { eng: "hospital", chn: "醫院", cat: "place" },
+      { eng: "bakery", chn: "麵包店", cat: "place" },
+      { eng: "swimming", chn: "游泳", cat: "action" },
+      { eng: "cooking", chn: "煮飯", cat: "action" },
+      { eng: "exercise", chn: "運動", cat: "action" },
+      { eng: "jogging", chn: "慢跑", cat: "action" }
     ]
   }
 };
 
-const CANAL_STOPS = ['北京', '天津', '濟寧', '揚州', '蘇州', '杭州'];
+const CANAL_STOPS = ['北京通州', '天津', '臨清', '濟寧', '徐州', '揚州', '蘇州', '杭州'];
 
 const SILKROAD_TILES = [
-  { name: '長安起點', icon: '🏯', type: 'start' },
-  { name: '隴山驛站', icon: '📜', type: 'quiz' },
-  { name: '黃河渡口', icon: '🌊', type: 'oasis' },
-  { name: '蘭州古城', icon: '📜', type: 'quiz' },
-  { name: '河西走廊', icon: '🌪️', type: 'sandstorm' },
-  { name: '武威茶館', icon: '✨', type: 'double' },
-  { name: '張掖丹霞', icon: '📜', type: 'quiz' },
-  { name: '胡商帳篷', icon: '🐪', type: 'merchant' },
-  { name: '敦煌莫高', icon: '✨', type: 'double' },
-  { name: '月牙泉', icon: '🏝️', type: 'oasis' },
-  { name: '玉門關', icon: '🌪️', type: 'sandstorm' },
-  { name: '火焰山', icon: '📜', type: 'quiz' },
+  { name: '長安起點', icon: '🏯', type: 'oasis' },
+  { name: '咸陽驛', icon: '🐎', type: 'quiz' },
+  { name: '天水坡', icon: '⛰️', type: 'quiz' },
+  { name: '蘭州渡', icon: '🌊', type: 'oasis' },
+  { name: '武威城', icon: '📜', type: 'double' },
+  { name: '張掖丹霞', icon: '🏜️', type: 'sandstorm' },
+  { name: '酒泉驛', icon: '🐪', type: 'merchant' },
+  { name: '嘉峪關', icon: '🧱', type: 'quiz' },
+  { name: '玉門關', icon: '🚪', type: 'sandstorm' },
+  { name: '敦煌莫高', icon: '🪔', type: 'double' },
+  { name: '月牙泉', icon: '🌙', type: 'oasis' },
   { name: '吐魯番', icon: '🍇', type: 'merchant' },
-  { name: '天山雪道', icon: '✨', type: 'double' },
-  { name: '喀什市集', icon: '📜', type: 'quiz' },
+  { name: '天山山口', icon: '❄️', type: 'sandstorm' },
+  { name: '樓蘭遺址', icon: '🏺', type: 'double' },
+  { name: '喀什集市', icon: '🧿', type: 'quiz' },
   { name: '西域寶庫', icon: '💎', type: 'treasure' }
 ];
 
 const CLINIC_SCENARIOS = [
   {
     patient: '🦊 青丘小狐',
-    line: 'I am hungry and thirsty. I walked all day!',
-    chn: '我又餓又渴，走了一整天路！',
-    opts: ['Here is some warm soup and water.', 'Go to sleep under the desk.', 'You have a math test on Monday.'],
-    ans: 0,
-    tip: '遇到又餓又渴的旅人，提供溫熱湯水（warm soup and water）最適合！'
+    line: "I am hungry and thirsty after running all morning.",
+    chn: "我跑了一整個早上，現在又餓又渴。",
+    opts: [
+      "Here is some warm soup and fresh water. Rest well!",
+      "Go to the post office to buy a bicycle.",
+      "It is snowy in December."
+    ],
+    ans: 0
   },
   {
-    patient: '🐼 熊貓阿寶',
-    line: 'I caught a cold yesterday. I am sick today.',
-    chn: '我昨天感冒了，今天很不舒服。',
-    opts: ['Let us go swimming right now!', 'You should take medicine and rest.', 'I like lions and tigers.'],
-    ans: 1,
-    tip: '生病感冒時，應該要吃藥休息（take medicine and rest）！'
+    patient: '🧑 城東書生',
+    line: "I was bored last weekend because it was rainy.",
+    chn: "上週末因為下雨，我覺得很無聊。",
+    opts: [
+      "You can read a good book or play chess at home.",
+      "I am ten years old and I like blue.",
+      "There are three elephants in the kitchen."
+    ],
+    ans: 0
   },
   {
-    patient: '👧 小美',
-    line: 'I am very sleepy. What time should I go to bed?',
-    chn: '我非常想睡覺，我該幾點上床？',
-    opts: ['It is a red pencil case.', 'You should go to bed at nine o\'clock.', 'He is cooking dinner in the kitchen.'],
-    ans: 1,
-    tip: '叮嚀早睡：九點上床睡覺（go to bed at nine o\'clock）。'
+    patient: '🐼 食鐵胖達',
+    line: "I caught a cold yesterday. What should I do?",
+    chn: "我昨天感冒了，我應該怎麼辦呢？",
+    opts: [
+      "Go swimming in the cold river tonight!",
+      "Take medicine, drink warm water, and see a doctor.",
+      "Eat five ice creams right now."
+    ],
+    ans: 1
   },
   {
-    patient: '👴 李伯伯',
-    line: 'Excuse me. Where is the clinic?',
-    chn: '不好意思，請問診所在哪裡？',
-    opts: ['It is next to the bookstore.', 'I am eight years old.', 'Yes, she can sing very well.'],
-    ans: 0,
-    tip: '回答地點使用「next to / across from / between」最精準！'
+    patient: '👵 村口婆婆',
+    line: "Excuse me. Where is the clinic?",
+    chn: "不好意思，請問診所在哪裡？",
+    opts: [
+      "My favorite fruit is mango.",
+      "He cleaned his room yesterday evening.",
+      "Go straight and turn right. It's next to the library."
+    ],
+    ans: 2
   },
   {
-    patient: '🦅 畢方幼鳥',
-    line: 'It is sunny and very hot today!',
-    chn: '今天晴朗又非常炎熱！',
-    opts: ['Put on your winter coat and boots.', 'Drink some cool water and stay in the shade.', 'There are eleven chairs in the yard.'],
-    ans: 1,
-    tip: '炎熱晴天要提醒多喝水並在陰涼處休息。'
+    patient: '🦅 送信青鳥',
+    line: "I feel very tired today. I slept late last night.",
+    chn: "我今天覺得很累，我昨晚很晚才睡。",
+    opts: [
+      "You should take a nap and go to bed early tonight.",
+      "Yes, she is my younger sister.",
+      "The skirt is one thousand dollars."
+    ],
+    ans: 0
   },
   {
-    patient: '🦌 白鹿仙童',
-    line: 'I am tired because I stayed up late last night.',
-    chn: '我很累，因為昨晚熬夜了。',
-    opts: ['Take a nap and eat some fruit.', 'I went to Sun Moon Lake.', 'Whose scarf is this?'],
-    ans: 0,
-    tip: '熬夜太累可以小睡（take a nap）並補充水果！'
-  },
-  {
-    patient: '👦 小明',
-    line: 'I have a toothache. I ate too many cookies!',
-    chn: '我牙齒痛，我吃了太多餅乾！',
-    opts: ['Brush your teeth and see a dentist.', 'Eat more chocolate and cola.', 'It is raining outside.'],
-    ans: 0,
-    tip: '吃太多餅乾牙痛要提醒刷牙並看牙醫（see a dentist）！'
-  },
-  {
-    patient: '👵 王婆婆',
-    line: 'What is the weather like in winter here?',
-    chn: '這裡冬天的天氣如何？',
-    opts: ['It is cold and snowy. Wear a scarf!', 'My book is on the table.', 'They are doctors.'],
-    ans: 0,
-    tip: '冬天寒冷下雪，提醒圍上圍巾保暖（Wear a scarf）。'
-  },
-  {
-    patient: '🐈 三花靈貓',
-    line: 'I am bored and sad today.',
-    chn: '我今天又無聊又難過。',
-    opts: ['Let us listen to music and fly a kite!', 'You are in the third grade.', 'She was at the gas station.'],
-    ans: 0,
-    tip: '陪朋友聽音樂、放風箏（listen to music and fly a kite）能改善心情！'
-  },
-  {
-    patient: '🐢 玄武小龜',
-    line: 'How can I stay healthy every day?',
-    chn: '我要怎樣才能每天保持健康？',
-    opts: ['Exercise every day and wash your hands.', 'Never eat vegetables.', 'Watch TV all night.'],
-    ans: 0,
-    tip: '每天運動並勤洗手（Exercise every day and wash your hands）最健康！'
+    patient: '🐉 小蛟龍',
+    line: "What time should I take this herbal tea?",
+    chn: "我應該幾點喝這碗草藥茶？",
+    opts: [
+      "I go to school on foot.",
+      "Take it after breakfast at eight o'clock every morning.",
+      "No, they don't like frogs."
+    ],
+    ans: 1
   }
 ];
 
 const FESTIVALS = [
-  { id: 'spring', name: '春分花朝祭', months: [2, 3, 4], icon: '🌸', particle: '🌸', bg: 'from-pink-950/90 via-rose-950/85 to-emerald-950/90', desc: '春風拂面、百花盛開！在花雨中完成 6 題綜合複習！' },
-  { id: 'summer', name: '端陽龍舟香包節', months: [5, 6, 7], icon: '🛶', particle: '✨', bg: 'from-emerald-950/90 via-teal-950/85 to-amber-950/90', desc: '菖蒲艾草飄香、螢火蟲飛舞！配製驅邪香包拿大獎！' },
-  { id: 'autumn', name: '中秋玉兔搗藥夜', months: [8, 9, 10], icon: '🌕', particle: '🏮', bg: 'from-indigo-950/90 via-amber-950/80 to-stone-950/90', desc: '明月高掛、天燈冉冉升起！與玉兔一同完成秋夜試煉！' },
-  { id: 'winter', name: '冬至暖身藥膳會', months: [11, 12, 1], icon: '❄️', particle: '❄️', bg: 'from-sky-950/90 via-slate-900/90 to-red-950/80', desc: '瑞雪紛飛、圍爐煮藥膳！通過冬夜考驗領取還魂丹！' }
+  { id: 'spring', name: '春分百花祭', icon: '🌸', months: [2, 3, 4], particle: '🌸', bg: 'from-pink-950/90 to-emerald-950/90', desc: '春暖花開採新芽，百花綻放祈安康。' },
+  { id: 'summer', name: '端午百草祭', icon: '🌿', months: [5, 6, 7], particle: '🍃', bg: 'from-emerald-950/90 to-teal-950/90', desc: '佩掛艾草香囊，驅邪避瘟保平安。' },
+  { id: 'autumn', name: '中秋桂月祭', icon: '🥮', months: [8, 9, 10], particle: '🍂', bg: 'from-indigo-950/90 to-amber-950/90', desc: '月圓玉兔搗靈藥，團圓賞燈共猜謎。' },
+  { id: 'winter', name: '冬至暖湯祭', icon: '❄️', months: [11, 12, 1], particle: '❄️', bg: 'from-slate-900/90 to-cyan-950/90', desc: '瑞雪紛飛熬薑湯，進補暖身迎新春。' }
 ];
 
 // ============================================================================
-// 2. COMPLETE 15 TEXTBOOK DATABASES
+// 2. COMPLETE 15-BOOK TEXTBOOK DATABASE (完整 15 冊英語教材題庫)
 // ============================================================================
 const DATABASE_MAP = {
   book1: {
@@ -1145,10 +1245,10 @@ const DATABASE_MAP = {
     ],
     sentences: [
       {u:1,eng:"I am Ludi.",chn:"我是 Ludi。"},{u:1,eng:"I am a boy.",chn:"我是一個男孩。"},{u:1,eng:"I am not a boy.",chn:"我不是一個男孩。"},{u:1,eng:"You are Lumi.",chn:"你是 Lumi。"},{u:1,eng:"You are a girl.",chn:"你是一個女孩。"},{u:1,eng:"You are not a girl.",chn:"你不是一個女孩。"},
-      {u:2,eng:"He is my brother.",chn:"他是我的兄弟。"},{u:2,eng:"She is not my sister.",chn:"她不是我的姊妹。"},{u:2,eng:"Who is he?",chn:"他是誰？"},{u:2,eng:"Who is she?",chn:"她是誰？"},{u:2,eng:"She is my sister.",chn:"她是我的姊妹。"},
-      {u:3,eng:"I am eight years old.",chn:"我八歲。"},{u:3,eng:"I am not one year old.",chn:"我不是一歲。"},{u:3,eng:"He is eight years old.",chn:"他八歲。"},{u:3,eng:"How old are you?",chn:"你幾歲？"},{u:3,eng:"I am six years old.",chn:"我六歲。"},{u:3,eng:"How old is she?",chn:"她幾歲？"},{u:3,eng:"She is six years old.",chn:"她六歲。"},
-      {u:4,eng:"I am happy.",chn:"我很快樂。"},{u:4,eng:"I am not happy.",chn:"我不快樂。"},{u:4,eng:"You are happy.",chn:"你很快樂。"},{u:4,eng:"He is happy.",chn:"他很快樂。"},{u:4,eng:"Are you tall?",chn:"你高嗎？"},{u:4,eng:"Yes, I am.",chn:"是的，我是。"},{u:4,eng:"Is she tall?",chn:"她高嗎？"},{u:4,eng:"No, she is not.",chn:"不，她不高。"},
-      {u:5,eng:"It is a pen.",chn:"它是一枝筆。"},{u:5,eng:"It is not an eraser.",chn:"它不是一塊橡皮擦。"},{u:5,eng:"What is it?",chn:"它是什麼？"},{u:5,eng:"Is it an eraser?",chn:"它是一塊橡皮擦嗎？"},{u:5,eng:"Yes, it is.",chn:"是的，它是。"},
+      {u:2,eng:"He is my brother.",chn:"他是我的兄弟。"},{u:2,eng:"She is not my sister.",chn:"她不是我的姊妹。"},{u:2,eng:"Who is he?",chn:"他是誰？"},{u:2,eng:"He is my brother.",chn:"他是我的兄弟。"},{u:2,eng:"Who is she?",chn:"她是誰？"},{u:2,eng:"She is my sister.",chn:"她是我的姊妹。"},
+      {u:3,eng:"I am eight years old.",chn:"我八歲。"},{u:3,eng:"I am not one year old.",chn:"我不是一歲。"},{u:3,eng:"He is eight years old.",chn:"他八歲。"},{u:3,eng:"He is not one year old.",chn:"他不是一歲。"},{u:3,eng:"How old are you?",chn:"你幾歲？"},{u:3,eng:"I am six years old.",chn:"我六歲。"},{u:3,eng:"How old is she?",chn:"她幾歲？"},{u:3,eng:"She is six years old.",chn:"她六歲。"},
+      {u:4,eng:"I am happy.",chn:"我很快樂。"},{u:4,eng:"I am not happy.",chn:"我不快樂。"},{u:4,eng:"You are happy.",chn:"你很快樂。"},{u:4,eng:"You are not happy.",chn:"你不快樂。"},{u:4,eng:"He is happy.",chn:"他很快樂。"},{u:4,eng:"He is not happy.",chn:"他不快樂。"},{u:4,eng:"Are you tall?",chn:"你高嗎？"},{u:4,eng:"Yes, I am.",chn:"是的，我是。"},{u:4,eng:"Is she tall?",chn:"她高嗎？"},{u:4,eng:"No, she is not.",chn:"不，她不高。"},
+      {u:5,eng:"It is a pen.",chn:"它是一枝筆。"},{u:5,eng:"It is not an eraser.",chn:"它不是一塊橡皮擦。"},{u:5,eng:"What is it?",chn:"它是什麼？"},{u:5,eng:"It is a pen.",chn:"它是一枝筆。"},{u:5,eng:"Is it an eraser?",chn:"它是一塊橡皮擦嗎？"},{u:5,eng:"Yes, it is.",chn:"是的，它是。"},
       {u:6,eng:"My book is red.",chn:"我的書是紅色的。"},{u:6,eng:"Your book is not red.",chn:"你的書不是紅色的。"},{u:6,eng:"What color is your pen?",chn:"你的筆是什麼顏色？"},{u:6,eng:"It is red.",chn:"它是紅色的。"},{u:6,eng:"Is it red?",chn:"它是紅色的嗎？"},{u:6,eng:"No, it is not.",chn:"不，它不是。"},
       {u:7,eng:"This is my hat.",chn:"這是我的帽子。"},{u:7,eng:"That is not his hat.",chn:"那不是他的帽子。"},{u:7,eng:"What is this?",chn:"這是什麼？"},{u:7,eng:"This is a hat.",chn:"這是一頂帽子。"},{u:7,eng:"What is that?",chn:"那是什麼？"},{u:7,eng:"It is a hat.",chn:"它是一頂帽子。"},
       {u:8,eng:"Is this a dog?",chn:"這是一隻狗嗎？"},{u:8,eng:"Yes, it is.",chn:"是的，它是。"},{u:8,eng:"Is that your dog?",chn:"那是你的狗嗎？"},{u:8,eng:"No, it is not.",chn:"不，它不是。"},
@@ -1164,13 +1264,13 @@ const DATABASE_MAP = {
       {u:5,eng:"orange",chn:"橘子"},{u:5,eng:"peach",chn:"桃子"},{u:5,eng:"strawberry",chn:"草莓"},{u:5,eng:"kiwi",chn:"奇異果"},{u:5,eng:"mango",chn:"芒果"},{u:5,eng:"tomato",chn:"番茄"},{u:5,eng:"cherry",chn:"櫻桃"},{u:5,eng:"coconut",chn:"椰子"},{u:5,eng:"lobe",chn:"耳垂"},{u:5,eng:"robe",chn:"長袍"},{u:5,eng:"bone",chn:"骨頭"},{u:5,eng:"cone",chn:"圓錐體"},{u:5,eng:"hose",chn:"水管"},{u:5,eng:"rose",chn:"玫瑰"},{u:5,eng:"note",chn:"筆記/音符"},{u:5,eng:"vote",chn:"投票"},
       {u:6,eng:"jump",chn:"跳"},{u:6,eng:"read",chn:"閱讀"},{u:6,eng:"write",chn:"寫字"},{u:6,eng:"type",chn:"打字"},{u:6,eng:"dance",chn:"跳舞"},{u:6,eng:"sing",chn:"唱歌"},{u:6,eng:"run",chn:"跑步"},{u:6,eng:"swim",chn:"游泳"},{u:6,eng:"joke",chn:"笑話"},{u:6,eng:"poke",chn:"戳"},{u:6,eng:"hole",chn:"洞"},{u:6,eng:"mole",chn:"鼴鼠"},{u:6,eng:"hope",chn:"希望"},{u:6,eng:"rope",chn:"繩子"},{u:6,eng:"bore",chn:"令人厭煩"},{u:6,eng:"sore",chn:"痠痛的"},
       {u:7,eng:"on",chn:"在...上面"},{u:7,eng:"in",chn:"在...裡面"},{u:7,eng:"under",chn:"在...下面"},{u:7,eng:"behind",chn:"在...後面"},{u:7,eng:"in front of",chn:"在...前面"},{u:7,eng:"between",chn:"在...之間"},{u:7,eng:"next to",chn:"在...旁邊"},{u:7,eng:"near",chn:"在...附近"},{u:7,eng:"cube",chn:"立方體"},{u:7,eng:"tube",chn:"管子"},{u:7,eng:"mule",chn:"騾子"},{u:7,eng:"rule",chn:"規則"},{u:7,eng:"fuse",chn:"保險絲"},{u:7,eng:"muse",chn:"沉思/繆斯"},{u:7,eng:"cute",chn:"可愛的"},{u:7,eng:"mute",chn:"靜音"},
-      {u:8,eng:"bathroom",chn:"浴室"},{u:8,eng:"bedroom",chn:"臥室"},{u:8,eng:"kitchen",chn:"廚房"},{u:8,eng:"dining room",chn:"飯廳"},{u:8,eng:"living room",chn:"客廳"},{u:8,eng:"yard",chn:"院子"},{u:8,eng:"basement",chn:"地下室"},{u:8,eng:"garden",chn:"花園"},{u:8,eng:"cuke",chn:"黃瓜"},{u:8,eng:"duke",chn:"公爵"},{u:8,eng:"dune",chn:"沙丘"},{u:8,eng:"June",chn:"六月"},{u:8,eng:"tune",chn:"曲調"},{u:8,eng:"cure",chn:"治癒"},{u:8,eng:"lure",chn:"誘惑"},{u:8,eng:"pure",chn:"純淨的"},
+      {u:8,eng:"bathroom",chn:"浴室"},{u:8,eng:"bedroom",chn:"臥室"},{u:8,eng:"kitchen",chn:"廚房"},{u:8,eng:"dining room",chn:"飯廳"},{u:8,eng:"living room",chn:"客廳"},{u:8,eng:"yard",chn:"院子"},{u:8,eng:"basement",chn:"地下室"},{u:8,eng:"garden",chn:"花園"},{u:8,eng:"cuke",chn:"黃瓜"},{u:8,eng:"duke",chn:"公爵"},{u:8,eng:"puke",chn:"嘔吐"},{u:8,eng:"dune",chn:"沙丘"},{u:8,eng:"June",chn:"六月"},{u:8,eng:"tune",chn:"曲調"},{u:8,eng:"cure",chn:"治癒"},{u:8,eng:"lure",chn:"誘惑"},{u:8,eng:"pure",chn:"純淨的"},
       {u:9,eng:"parrot",chn:"鸚鵡"},{u:9,eng:"snake",chn:"蛇"},{u:9,eng:"monkey",chn:"猴子"},{u:9,eng:"goat",chn:"山羊"},{u:9,eng:"elephant",chn:"大象"},{u:9,eng:"bear",chn:"熊"},{u:9,eng:"lion",chn:"獅子"},{u:9,eng:"hippo",chn:"河馬"},{u:9,eng:"zebra",chn:"斑馬"},{u:9,eng:"tiger",chn:"老虎"}
     ],
     sentences: [
       {u:1,eng:"There is a speaker in the classroom.",chn:"教室裡有一個喇叭。"},{u:1,eng:"There is not a speaker in the classroom.",chn:"教室裡沒有喇叭。"},{u:1,eng:"Is there a door?",chn:"那裡有一扇門嗎？"},{u:1,eng:"Yes, there is.",chn:"是的，有。"},
       {u:2,eng:"There are eleven books on the table.",chn:"桌上有十一本書。"},{u:2,eng:"There are not eleven books on the table.",chn:"桌上沒有十一本書。"},{u:2,eng:"Are there eleven books?",chn:"有十一本書嗎？"},{u:2,eng:"No, there are not.",chn:"不，沒有。"},
-      {u:3,eng:"How many balls are there?",chn:"那裡有幾顆球？"},{u:3,eng:"There is one ball.",chn:"那裡有一顆球。"},{u:3,eng:"There are two balls.",chn:"那裡有兩顆球。"},
+      {u:3,eng:"How many balls are there?",chn:"那裡有幾顆球？"},{u:3,eng:"There is one ball.",chn:"那裡有一顆球。"},{u:3,eng:"How many balls are there?",chn:"那裡有幾顆球？"},{u:3,eng:"There are two balls.",chn:"那裡有兩顆球。"},
       {u:4,eng:"These are my lemons.",chn:"這些是我的檸檬。"},{u:4,eng:"Those are not your lemons.",chn:"那些不是你的檸檬。"},{u:4,eng:"What are these?",chn:"這些是什麼？"},{u:4,eng:"These are pears.",chn:"這些是梨子。"},{u:4,eng:"What are those?",chn:"那些是什麼？"},{u:4,eng:"They are pears.",chn:"它們是梨子。"},
       {u:5,eng:"Are these kiwis?",chn:"這些是奇異果嗎？"},{u:5,eng:"Yes, they are.",chn:"是的，它們是。"},
       {u:6,eng:"I can swim.",chn:"我會游泳。"},{u:6,eng:"He can't swim.",chn:"他不會游泳。"},{u:6,eng:"Can she sing?",chn:"她會唱歌嗎？"},{u:6,eng:"Yes, she can.",chn:"是的，她會。"},
@@ -1281,7 +1381,7 @@ const DATABASE_MAP = {
       {u:4,eng:"farm",chn:"農場"},{u:4,eng:"playground",chn:"遊樂場"},{u:4,eng:"concert",chn:"音樂會"},{u:4,eng:"amusement park",chn:"遊樂園"},{u:4,eng:"mountain",chn:"山"},{u:4,eng:"beach",chn:"海灘"},{u:4,eng:"port",chn:"港口"},{u:4,eng:"airport",chn:"機場"},{u:4,eng:"cook",chn:"廚師/烹調"},{u:4,eng:"hook",chn:"掛鉤"},{u:4,eng:"look",chn:"看"},{u:4,eng:"wood",chn:"木頭"},{u:4,eng:"food",chn:"食物"},{u:4,eng:"moon",chn:"月亮"},{u:4,eng:"pool",chn:"水池"},{u:4,eng:"spoon",chn:"湯匙"},
       {u:5,eng:"classroom",chn:"教室"},{u:5,eng:"restroom",chn:"廁所"},{u:5,eng:"field",chn:"操場/田野"},{u:5,eng:"hallway",chn:"走廊"},{u:5,eng:"gym",chn:"體育館"},{u:5,eng:"snack bar",chn:"點心吧"},{u:5,eng:"teacher's office",chn:"教職員辦公室"},{u:5,eng:"nurse's office",chn:"保健室"},{u:5,eng:"hour",chn:"小時"},{u:5,eng:"minute",chn:"分鐘"},{u:5,eng:"second",chn:"秒"},{u:5,eng:"bark",chn:"樹皮/吠叫"},{u:5,eng:"card",chn:"卡片"},{u:5,eng:"shark",chn:"鯊魚"},{u:5,eng:"star",chn:"星星"},{u:5,eng:"corn",chn:"玉米"},{u:5,eng:"fork",chn:"叉子"},{u:5,eng:"horn",chn:"號角"},{u:5,eng:"store",chn:"商店"},
       {u:6,eng:"fixed the bike",chn:"修理腳踏車"},{u:6,eng:"visited",chn:"拜訪/參觀"},{u:6,eng:"painted the wall",chn:"粉刷牆壁"},{u:6,eng:"cleaned the room",chn:"打掃房間"},{u:6,eng:"jumped rope",chn:"跳繩"},{u:6,eng:"washed my hair",chn:"洗頭髮"},{u:6,eng:"used the computer",chn:"使用電腦"},{u:6,eng:"played a video game",chn:"玩電動遊戲"},{u:6,eng:"herd",chn:"獸群"},{u:6,eng:"butter",chn:"奶油"},{u:6,eng:"singer",chn:"歌手"},{u:6,eng:"chirp",chn:"鳥鳴聲"},{u:6,eng:"dirt",chn:"泥土"},{u:6,eng:"stir",chn:"攪拌"},{u:6,eng:"burn",chn:"燃燒"},{u:6,eng:"church",chn:"教堂"},{u:6,eng:"fur",chn:"毛皮"},
-      {u:7,eng:"carry",chn:"攜帶/搬運"},{u:7,eng:"carried",chn:"攜帶(過去式)"},{u:7,eng:"copy",chn:"複製/抄寫"},{u:7,eng:"copied",chn:"複製(過去式)"},{u:7,eng:"fry an egg",chn:"煎蛋"},{u:7,eng:"fried an egg",chn:"煎蛋(過去式)"},{u:7,eng:"plan",chn:"計畫"},{u:7,eng:"planned",chn:"計畫(過去式)"},{u:7,eng:"chat",chn:"聊天"},{u:7,eng:"chatted",chn:"聊天(過去式)"},{u:7,eng:"stop",chn:"停止"},{u:7,eng:"stopped",chn:"停止(過去式)"},{u:7,eng:"hit",chn:"打/擊中"},{u:7,eng:"put",chn:"放置"},{u:7,eng:"cut",chn:"切/割"},{u:7,eng:"cent",chn:"分(錢幣)"},{u:7,eng:"face",chn:"臉"},{u:7,eng:"rice",chn:"米飯"},{u:7,eng:"cinema",chn:"電影院"},{u:7,eng:"circle",chn:"圓圈"},{u:7,eng:"circus",chn:"馬戲團"},{u:7,eng:"cycle",chn:"循環/騎車"},{u:7,eng:"juicy",chn:"多汁的"},{u:7,eng:"spicy",chn:"辣的"},
+      {u:7,eng:"carry",chn:"攜帶/搬運"},{u:7,eng:"carried",chn:"攜帶(過去式)"},{u:7,eng:"copy",chn:"複製/抄寫"},{u:7,eng:"copied",chn:"複製(過去式)"},{u:7,eng:"fry an egg",chn:"煎蛋"},{u:7,eng:"fried an egg",chn:"煎蛋(過去式)"},{u:7,eng:"plan",chn:"計畫"},{u:7,eng:"planned",chn:"計畫(過去式)"},{u:7,eng:"chat",chn:"聊天"},{u:7,eng:"chatted",chn:"聊天(過去式)"},{u:7,eng:"stop",chn:"停止"},{u:7,eng:"stopped",chn:"停止(過去式)"},{u:7,eng:"hit",chn:"打/擊中"},{u:7,eng:"put",chn:"放置"},{u:7,eng:"cut",chn:"切/割"},{u:7,eng:"cent",chn:"分(錢幣)"},{u:7,eng:"face",chn:"臉"},{u:7,eng:"rice",chn:"米飯"},{u:7,eng:"cinema",chn:"電影院"},{u:7,eng:"circle",chn:"圓圈"},{u:7,eng:"circus",chn:"魔術馬戲團"},{u:7,eng:"cycle",chn:"循環/騎車"},{u:7,eng:"juicy",chn:"多汁的"},{u:7,eng:"spicy",chn:"辣的"},
       {u:8,eng:"go",chn:"去"},{u:8,eng:"went",chn:"去(過去式)"},{u:8,eng:"come",chn:"來"},{u:8,eng:"came",chn:"來(過去式)"},{u:8,eng:"take",chn:"拿/搭乘"},{u:8,eng:"took",chn:"拿/搭乘(過去式)"},{u:8,eng:"make",chn:"製作"},{u:8,eng:"made",chn:"製作(過去式)"},{u:8,eng:"see",chn:"看見"},{u:8,eng:"saw",chn:"看見(過去式)"},{u:8,eng:"get",chn:"得到/到達"},{u:8,eng:"got",chn:"得到/到達(過去式)"},{u:8,eng:"sit",chn:"坐"},{u:8,eng:"sat",chn:"坐(過去式)"},{u:8,eng:"give",chn:"給予"},{u:8,eng:"gave",chn:"給予(過去式)"},{u:8,eng:"gem",chn:"寶石"},{u:8,eng:"huge",chn:"巨大的"},{u:8,eng:"stage",chn:"舞台"},{u:8,eng:"giant",chn:"巨人"},{u:8,eng:"giraffe",chn:"長頸鹿"},{u:8,eng:"magic",chn:"魔術"},{u:8,eng:"gymnast",chn:"體操運動員"},{u:8,eng:"gypsum",chn:"石膏"},{u:8,eng:"stingy",chn:"小氣的"},
       {u:9,eng:"ride",chn:"騎"},{u:9,eng:"rode",chn:"騎(過去式)"},{u:9,eng:"teach",chn:"教導"},{u:9,eng:"taught",chn:"教導(過去式)"},{u:9,eng:"bring",chn:"帶來"},{u:9,eng:"brought",chn:"帶來(過去式)"},{u:9,eng:"find",chn:"尋找/發現"},{u:9,eng:"found",chn:"尋找/發現(過去式)"},{u:9,eng:"have",chn:"有/擁有"},{u:9,eng:"had",chn:"有/擁有(過去式)"},{u:9,eng:"send",chn:"寄送"},{u:9,eng:"sent",chn:"寄送(過去式)"},{u:9,eng:"buy",chn:"買"},{u:9,eng:"bought",chn:"買(過去式)"},{u:9,eng:"catch",chn:"捕捉"},{u:9,eng:"caught",chn:"捕捉(過去式)"}
     ],
@@ -1453,10 +1553,32 @@ const DATABASE_MAP = {
 };
 
 // ============================================================================
-// 3. STATE & SAFE LOCALSTORAGE HELPERS
+// 3. STATE, IN-MEMORY CACHE & AUTOMATIC CLOUD SYNC HELPERS
 // ============================================================================
-const STORAGE_PREFIX = 'bencaoShanhai3D_';
-const COOP_KEY = 'bencaoShanhai3D_coopBoss';
+// 家庭同步碼（可透過網址加上 ?family=自訂英文代碼 分開不同家庭存檔，預設為 chun_yuyu）
+const FAMILY_SYNC_CODE = (() => {
+  try {
+    const raw = new URLSearchParams(window.location.search).get('family') || 'chun_yuyu';
+    return raw.toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 32) || 'chun_yuyu';
+  } catch (e) {
+    return 'chun_yuyu';
+  }
+})();
+const CLIENT_ID = (typeof crypto !== 'undefined' && crypto.randomUUID)
+  ? crypto.randomUUID()
+  : ('c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10));
+
+const memoryUsers = { Chun: null, Yuyu: null };
+let memoryCoop = null;
+const cloudMeta = {
+  state: 'connecting', // 'connecting' | 'synced' | 'syncing' | 'unconfigured' | 'error'
+  detail: '正在連接雲端資料庫…',
+  uid: '',
+  lastSyncAt: 0,
+  updatedAt: { Chun: 0, Yuyu: 0, coopBoss: 0 },
+  initialLoaded: { Chun: false, Yuyu: false, coopBoss: false }
+};
+let studioTouched = false;
 
 let currentUser = '';
 let userData = null;
@@ -1559,76 +1681,268 @@ function createDefaultUser(name) {
   };
 }
 
-function loadUserData(name) {
+function createDefaultCoopBoss() {
+  return { level: 1, hp: 40, maxHp: 40, dmgChun: 0, dmgYuyu: 0, claimedChun: false, claimedYuyu: false };
+}
+
+function normalizeUserRecord(name, parsed) {
   const def = createDefaultUser(name);
-  try {
-    const raw = localStorage.getItem(STORAGE_PREFIX + name);
-    if (!raw || raw.trim() === '') return def;
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object') return def;
-    const mergedAvatar = Object.assign({}, def.avatar, parsed.avatar || {});
-    if (!BASE_APPEARANCE.hairStyle.some(h => h.id === mergedAvatar.hairStyle)) {
-      mergedAvatar.hairStyle = def.avatar.hairStyle;
-    }
-    if (!BASE_APPEARANCE.bangs.some(b => b.id === mergedAvatar.bangs)) {
-      mergedAvatar.bangs = def.avatar.bangs;
-    }
-    mergedAvatar.exposeForehead = Boolean(mergedAvatar.exposeForehead) || mergedAvatar.bangs === 'forehead_full';
-    const validPortrait = (typeof parsed.portraitDataUrl === 'string' && parsed.portraitDataUrl.startsWith('data:image/'))
-      ? parsed.portraitDataUrl
-      : '';
-    return Object.assign({}, def, parsed, {
-      portraitDataUrl: validPortrait,
-      avatar: mergedAvatar,
-      inventory: Object.assign({}, def.inventory, parsed.inventory || {}),
-      herbs: parsed.herbs || {},
-      claimedRegionSets: parsed.claimedRegionSets || {},
-      owned: Array.isArray(parsed.owned) ? Array.from(new Set([...def.owned, ...parsed.owned])) : def.owned,
-      wrongWords: Array.isArray(parsed.wrongWords) ? parsed.wrongWords : [],
-      pets: {
-        ninetails: Object.assign({ prog: 0, hatched: false }, parsed.pets && parsed.pets.ninetails),
-        panda: Object.assign({ prog: 0, hatched: false }, parsed.pets && parsed.pets.panda),
-        bifang: Object.assign({ prog: 0, hatched: false }, parsed.pets && parsed.pets.bifang)
-      },
-      activePet: typeof parsed.activePet === 'string' ? parsed.activePet : '',
-      festivalClaims: parsed.festivalClaims && typeof parsed.festivalClaims === 'object' ? parsed.festivalClaims : {}
-    });
-  } catch (e) {
-    return def;
+  if (!parsed || typeof parsed !== 'object') return def;
+  const mergedAvatar = Object.assign({}, def.avatar, parsed.avatar || {});
+  if (!BASE_APPEARANCE.hairStyle.some(h => h.id === mergedAvatar.hairStyle)) {
+    mergedAvatar.hairStyle = def.avatar.hairStyle;
+  }
+  if (!BASE_APPEARANCE.bangs.some(b => b.id === mergedAvatar.bangs)) {
+    mergedAvatar.bangs = def.avatar.bangs;
+  }
+  mergedAvatar.exposeForehead = Boolean(mergedAvatar.exposeForehead) || mergedAvatar.bangs === 'forehead_full';
+  const validPortrait = (typeof parsed.portraitDataUrl === 'string' && parsed.portraitDataUrl.startsWith('data:image/'))
+    ? parsed.portraitDataUrl
+    : '';
+  return Object.assign({}, def, parsed, {
+    name: name,
+    portraitDataUrl: validPortrait,
+    avatar: mergedAvatar,
+    inventory: Object.assign({}, def.inventory, parsed.inventory || {}),
+    herbs: parsed.herbs || {},
+    claimedRegionSets: parsed.claimedRegionSets || {},
+    owned: Array.isArray(parsed.owned) ? Array.from(new Set([...def.owned, ...parsed.owned])) : def.owned,
+    wrongWords: Array.isArray(parsed.wrongWords) ? parsed.wrongWords : [],
+    pets: {
+      ninetails: Object.assign({ prog: 0, hatched: false }, parsed.pets && parsed.pets.ninetails),
+      panda: Object.assign({ prog: 0, hatched: false }, parsed.pets && parsed.pets.panda),
+      bifang: Object.assign({ prog: 0, hatched: false }, parsed.pets && parsed.pets.bifang)
+    },
+    activePet: typeof parsed.activePet === 'string' ? parsed.activePet : '',
+    festivalClaims: parsed.festivalClaims && typeof parsed.festivalClaims === 'object' ? parsed.festivalClaims : {}
+  });
+}
+
+function sanitizeForCloud(obj) {
+  // Clone without undefined values and omit portraitDataUrl so cloud docs stay tiny (<2KB)
+  const clone = JSON.parse(JSON.stringify(obj || {}));
+  delete clone.portraitDataUrl;
+  clone._updatedAt = Date.now();
+  clone._clientId = CLIENT_ID;
+  return clone;
+}
+
+function loadUserData(name) {
+  if (!memoryUsers[name]) {
+    memoryUsers[name] = createDefaultUser(name);
+  }
+  return memoryUsers[name];
+}
+
+function persistUserDataFor(name, dataObj, immediate, force) {
+  if (!name || !dataObj) return;
+  memoryUsers[name] = dataObj;
+  if (currentUser === name) userData = dataObj;
+  const payload = sanitizeForCloud(dataObj);
+  cloudMeta.updatedAt[name] = payload._updatedAt;
+  if (window.CloudSync && window.CloudSync.saveProfile) {
+    window.CloudSync.saveProfile(name, payload, Boolean(immediate), Boolean(force));
   }
 }
 
-function saveUserData() {
+function saveUserData(immediate, force) {
   if (!currentUser || !userData) return;
-  try {
-    localStorage.setItem(STORAGE_PREFIX + currentUser, JSON.stringify(userData));
-  } catch (e) {
-    // Retry without portrait cache if storage quota is tight
-    try {
-      const slim = Object.assign({}, userData, { portraitDataUrl: '' });
-      localStorage.setItem(STORAGE_PREFIX + currentUser, JSON.stringify(slim));
-    } catch (e2) {}
-  }
+  persistUserDataFor(currentUser, userData, Boolean(immediate), Boolean(force));
 }
 
 function loadCoopBoss() {
-  const def = { level: 1, hp: 40, maxHp: 40, dmgChun: 0, dmgYuyu: 0, claimedChun: false, claimedYuyu: false };
-  try {
-    const raw = localStorage.getItem(COOP_KEY);
-    if (!raw || raw.trim() === '') return def;
-    const p = JSON.parse(raw);
-    if (!p || typeof p !== 'object') return def;
-    return Object.assign({}, def, p);
-  } catch (e) {
-    return def;
+  if (!memoryCoop) {
+    memoryCoop = createDefaultCoopBoss();
+  }
+  return memoryCoop;
+}
+
+function saveCoopBoss(boss, immediate, force) {
+  const clean = Object.assign({}, createDefaultCoopBoss(), boss || {});
+  memoryCoop = clean;
+  const payload = sanitizeForCloud(clean);
+  cloudMeta.updatedAt.coopBoss = payload._updatedAt;
+  if (window.CloudSync && window.CloudSync.saveCoop) {
+    window.CloudSync.saveCoop(payload, Boolean(immediate), Boolean(force));
   }
 }
 
-function saveCoopBoss(boss) {
-  try {
-    localStorage.setItem(COOP_KEY, JSON.stringify(boss));
-  } catch (e) {}
+function applyCloudProfileUpdate(name, remoteData, isInitial) {
+  const remoteTs = Number(remoteData && remoteData._updatedAt) || 0;
+  const remoteClient = remoteData && remoteData._clientId;
+  cloudMeta.initialLoaded[name] = true;
+
+  if (!remoteData) return;
+  // Ignore older snapshots or echoes from our own client write
+  if (!isInitial && remoteClient === CLIENT_ID) return;
+  if (!isInitial && remoteTs > 0 && remoteTs < (cloudMeta.updatedAt[name] || 0)) return;
+
+  const prev = memoryUsers[name];
+  const next = normalizeUserRecord(name, remoteData);
+  // Keep this device's crisp 3D portrait snapshot only if avatar fields did not change on another device
+  if (prev && prev.portraitDataUrl && JSON.stringify(prev.avatar) === JSON.stringify(next.avatar)) {
+    next.portraitDataUrl = prev.portraitDataUrl;
+  } else {
+    next.portraitDataUrl = '';
+  }
+  delete next._updatedAt;
+  delete next._clientId;
+
+  memoryUsers[name] = next;
+  if (remoteTs > 0) cloudMeta.updatedAt[name] = remoteTs;
+  if (currentUser === name) userData = next;
+
+  refreshActiveScreenFromCloud(name, false);
 }
+
+function applyCloudCoopUpdate(remoteData) {
+  cloudMeta.initialLoaded.coopBoss = true;
+  if (!remoteData) return;
+  const remoteTs = Number(remoteData._updatedAt) || 0;
+  if (remoteTs > 0 && remoteTs < (cloudMeta.updatedAt.coopBoss || 0)) return;
+
+  const clean = Object.assign({}, createDefaultCoopBoss(), remoteData);
+  delete clean._updatedAt;
+  delete clean._clientId;
+  memoryCoop = clean;
+  if (remoteTs > 0) cloudMeta.updatedAt.coopBoss = remoteTs;
+
+  refreshActiveScreenFromCloud('', true);
+}
+
+function refreshActiveScreenFromCloud(changedProfile, coopChanged) {
+  const isVisible = id => {
+    const el = document.getElementById(id);
+    return el && !el.classList.contains('hidden');
+  };
+
+  if (isVisible('screen-login')) {
+    refreshLoginHub();
+  }
+  if (userData && changedProfile === currentUser) {
+    updateHeaderUI();
+    if (isVisible('screen-map')) {
+      renderChinaMap();
+      selectMapRegion(selectedRegionId);
+    } else if (isVisible('screen-studio') && !studioTouched && !previewPendingBuy) {
+      previewAvatar = Object.assign({}, userData.avatar);
+      Studio3D.updateModel(previewAvatar);
+      switchStudioTab(studioTab);
+      if (userData.avatarCustomized) {
+        showToast('☁️ 已自動同步 ' + currentUser + ' 的雲端造型！');
+      }
+    } else if (isVisible('screen-shop')) {
+      const sc = document.getElementById('shop-coins-display');
+      if (sc) sc.textContent = userData.coins;
+      switchShopTab(shopTab);
+    } else if (isVisible('screen-compendium')) {
+      openCompendiumScreen();
+    } else if (isVisible('screen-stages')) {
+      const pet = getActivePetInfo();
+      const petPill = document.getElementById('stage-active-pet-pill');
+      if (petPill) petPill.textContent = pet ? (pet.icon + ' 隨行靈寵：' + pet.name) : '🥚 點擊仙獸屋孵化靈寵';
+    }
+  }
+  if (coopChanged) {
+    if (isVisible('screen-map')) refreshCoopBannerOnMap();
+    if (isVisible('screen-battle') && battleState.isCoop && memoryCoop) {
+      battleState.oppHP = memoryCoop.hp;
+      battleState.oppMaxHP = memoryCoop.maxHp;
+      updateBattleHUD();
+    }
+  }
+}
+
+function updateCloudStatusUI(state, detail, uid) {
+  cloudMeta.state = state;
+  if (detail) cloudMeta.detail = detail;
+  if (uid) cloudMeta.uid = uid;
+  if (state === 'synced') cloudMeta.lastSyncAt = Date.now();
+
+  const map = {
+    connecting: { dot: '☁️', short: '雲端連線中', login: '☁️ 雲端連線中…', pill: '連線中…', cls: 'bg-sky-900/90 border-sky-400/50 text-sky-100' },
+    syncing: { dot: '🔄', short: '同步中', login: '🔄 雲端同步中…', pill: '同步中…', cls: 'bg-amber-800/90 border-amber-400/60 text-amber-100' },
+    synced: { dot: '✅', short: '已自動同步', login: '☁️ 已自動同步', pill: '即時同步中', cls: 'bg-emerald-900/90 border-emerald-400/60 text-emerald-100' },
+    unconfigured: { dot: '⚠️', short: '未設雲端', login: '⚠️ 尚未設定雲端金鑰', pill: '未設定金鑰', cls: 'bg-amber-950/90 border-amber-400/70 text-amber-200' },
+    error: { dot: '❌', short: '同步異常', login: '❌ 雲端連線異常', pill: '連線異常', cls: 'bg-red-950/90 border-red-400/70 text-red-200' }
+  };
+  const info = map[state] || map.connecting;
+
+  const hBtn = document.getElementById('header-cloud-btn');
+  if (hBtn) hBtn.className = 'touch-btn px-2 py-1.5 rounded-xl text-[11px] font-black border flex items-center gap-1 ' + info.cls;
+  const hDot = document.getElementById('header-cloud-dot');
+  if (hDot) hDot.textContent = info.dot;
+  const hTxt = document.getElementById('header-cloud-text');
+  if (hTxt) hTxt.textContent = info.short;
+
+  const lBtn = document.getElementById('login-cloud-btn');
+  if (lBtn) {
+    lBtn.textContent = info.login;
+    lBtn.className = 'touch-btn px-2.5 py-1 rounded-xl font-black text-xs border ' + info.cls;
+  }
+
+  const pill = document.getElementById('cloud-modal-pill');
+  if (pill) {
+    pill.textContent = info.pill;
+    pill.className = 'px-2.5 py-1 rounded-full text-[11px] font-black border ' + info.cls;
+  }
+  const dEl = document.getElementById('cloud-status-detail');
+  if (dEl) dEl.textContent = cloudMeta.detail;
+  const fEl = document.getElementById('cloud-family-code');
+  if (fEl) fEl.textContent = FAMILY_SYNC_CODE;
+  const uidEl = document.getElementById('cloud-uid-text');
+  if (uidEl) uidEl.textContent = cloudMeta.uid || '尚未取得';
+  const lsEl = document.getElementById('cloud-last-sync');
+  if (lsEl) lsEl.textContent = cloudMeta.lastSyncAt ? new Date(cloudMeta.lastSyncAt).toLocaleTimeString('zh-TW', { hour12: false }) : '尚未同步';
+  const tip = document.getElementById('cloud-unconfigured-tip');
+  if (tip) tip.classList.toggle('hidden', state !== 'unconfigured');
+}
+
+function openCloudModal() {
+  updateCloudStatusUI(cloudMeta.state, cloudMeta.detail, cloudMeta.uid);
+  document.getElementById('cloud-modal').classList.remove('hidden');
+}
+
+function closeCloudModal() {
+  document.getElementById('cloud-modal').classList.add('hidden');
+}
+
+function forceCloudSync() {
+  if (window.CloudSync && window.CloudSync.forcePull) {
+    window.CloudSync.forcePull();
+  } else {
+    showToast('⚠️ 尚未設定雲端金鑰，請參考對話步驟啟用');
+  }
+}
+
+function copyCloudUid() {
+  const txt = cloudMeta.uid || '';
+  if (!txt) { showToast('尚未取得裝置識別碼'); return; }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('📋 已複製完整裝置識別碼！');
+  } catch (e) {
+    showToast('複製失敗，請手動選取文字複製');
+  }
+}
+
+window.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden' && window.CloudSync && window.CloudSync.flushAll) {
+    window.CloudSync.flushAll();
+  }
+});
+window.addEventListener('pagehide', () => {
+  if (window.CloudSync && window.CloudSync.flushAll) {
+    window.CloudSync.flushAll();
+  }
+});
 
 function getCurrentPeril(boss) {
   const idx = ((boss.level || 1) - 1) % FOUR_PERILS.length;
@@ -1836,7 +2150,7 @@ function renderAvatarPortraitHTML(u) {
 }
 
 let _portraitTimer = null;
-function captureAvatarPortraitNow() {
+function captureAvatarPortraitNow(immediate) {
   if (!userData) return;
   if (Studio3D.ok) {
     const snap = Studio3D.capturePortrait(userData.avatar);
@@ -1844,7 +2158,7 @@ function captureAvatarPortraitNow() {
   } else {
     userData.portraitDataUrl = '';
   }
-  saveUserData();
+  saveUserData(Boolean(immediate));
   updateHeaderUI();
 }
 
@@ -3665,9 +3979,10 @@ function selectProfile(name) {
 function logoutProfile() {
   clearTimeout(_portraitTimer);
   if (userData && !previewPendingBuy && Studio3D.ok && !document.getElementById('screen-studio').classList.contains('hidden')) {
-    captureAvatarPortraitNow();
+    captureAvatarPortraitNow(true);
   }
-  saveUserData();
+  saveUserData(true);
+  if (window.CloudSync && window.CloudSync.flushAll) window.CloudSync.flushAll();
   currentUser = '';
   userData = null;
   previewPendingBuy = null;
@@ -3698,7 +4013,7 @@ function claimCoopReward() {
   if (boss.hp > 0 || boss[claimKey]) return;
   boss[claimKey] = true;
   userData.coins += 300;
-  saveUserData();
+  saveUserData(true);
   if (boss.claimedChun && boss.claimedYuyu) {
     boss.level += 1;
     boss.maxHp = 40 + (boss.level - 1) * 15;
@@ -3708,7 +4023,7 @@ function claimCoopReward() {
     boss.claimedChun = false;
     boss.claimedYuyu = false;
   }
-  saveCoopBoss(boss);
+  saveCoopBoss(boss, true);
   AudioEngine.sfxVictory();
   updateHeaderUI();
   refreshCoopBannerOnMap();
@@ -3732,6 +4047,7 @@ function openCoopChallenge() {
 function openStudio(tab) {
   if (!userData) return;
   studioTab = tab || 'base';
+  studioTouched = false;
   previewAvatar = Object.assign({}, userData.avatar);
   previewPendingBuy = null;
   document.getElementById('studio-preview-banner').classList.add('hidden');
@@ -3753,8 +4069,8 @@ function finishStudio() {
   if (Studio3D.ok) {
     Studio3D.updateModel(userData.avatar);
   }
-  captureAvatarPortraitNow();
-  showToast('✨ 已儲存 3D 造型，首頁藥師頭像也已同步更新！');
+  captureAvatarPortraitNow(true);
+  showToast('✨ 已儲存並同步 3D 造型，首頁藥師頭像也已更新！');
   goHomeMap();
 }
 
@@ -3918,6 +4234,7 @@ function switchStudioTab(tab) {
 
 function setExposeForehead(flag) {
   AudioEngine.sfxBubble(3);
+  studioTouched = true;
   const expose = Boolean(flag);
   userData.avatar.exposeForehead = expose;
   previewAvatar.exposeForehead = expose;
@@ -3945,6 +4262,7 @@ function toggleExposeForehead() {
 
 function setBaseProp(prop, val) {
   AudioEngine.sfxBubble(3);
+  studioTouched = true;
   userData.avatar[prop] = val;
   previewAvatar[prop] = val;
   if (prop === 'hairStyle') {
@@ -3970,6 +4288,7 @@ function setBaseProp(prop, val) {
 }
 
 function setBodySlider(prop, val) {
+  studioTouched = true;
   const num = parseFloat(val) || 1.0;
   userData.avatar[prop] = num;
   previewAvatar[prop] = num;
@@ -3981,6 +4300,7 @@ function setBodySlider(prop, val) {
 function applyBodyPreset(id) {
   const p = BASE_APPEARANCE.bodyPresets.find(x => x.id === id);
   if (!p) return;
+  studioTouched = true;
   ['headScale', 'torsoW', 'armLen', 'armThick', 'legLen'].forEach(k => {
     userData.avatar[k] = p[k];
     previewAvatar[k] = p[k];
@@ -3994,6 +4314,7 @@ function applyBodyPreset(id) {
 
 function selectGear(slot, id) {
   AudioEngine.sfxBubble(2);
+  studioTouched = true;
   const item = getGearObj(slot, id);
   previewAvatar[slot] = id;
   Studio3D.updateModel(previewAvatar);
@@ -4026,7 +4347,7 @@ function buyPreviewItem() {
   userData.avatar[slot] = item.id;
   previewPendingBuy = null;
   document.getElementById('studio-preview-banner').classList.add('hidden');
-  captureAvatarPortraitNow();
+  captureAvatarPortraitNow(true);
   AudioEngine.sfxVictory();
   showToast('🎉 已購入並穿戴【' + item.name + '】，頭像已同步！');
   switchStudioTab(studioTab);
@@ -4581,7 +4902,11 @@ function resolveAnswer(isCorrect, btn) {
       boss.hp = Math.max(0, boss.hp - dmg);
       if (currentUser === 'Chun') boss.dmgChun += dmg;
       else boss.dmgYuyu += dmg;
-      saveCoopBoss(boss);
+      if (window.CloudSync && window.CloudSync.applyCoopHit) {
+        window.CloudSync.applyCoopHit(currentUser, dmg, boss);
+      } else {
+        saveCoopBoss(boss, true);
+      }
     }
 
     saveUserData();
@@ -5604,13 +5929,13 @@ function awardProfileCoins(name, coins, isWinner) {
   if (name === currentUser && userData) {
     userData.coins += coins;
     if (isWinner) userData.examWins = (userData.examWins || 0) + 1;
-    saveUserData();
+    saveUserData(true);
     updateHeaderUI();
   } else {
     const u = loadUserData(name);
     u.coins += coins;
     if (isWinner) u.examWins = (u.examWins || 0) + 1;
-    try { localStorage.setItem(STORAGE_PREFIX + name, JSON.stringify(u)); } catch (e) {}
+    persistUserDataFor(name, u, true);
   }
 }
 
@@ -6006,7 +6331,7 @@ function buyShopItem(cat, id) {
       showToast('✨ 已換上【' + it.name + '】，頭像已同步！');
     }
     userData.avatar[cat] = id;
-    captureAvatarPortraitNow();
+    captureAvatarPortraitNow(true);
     document.getElementById('shop-coins-display').textContent = userData.coins;
     switchShopTab(cat);
   }
@@ -6046,18 +6371,12 @@ function importSaveJSON(event) {
     try {
       const parsed = JSON.parse(e.target.result);
       if (parsed && parsed.version === 'bencao-3d-v1' && parsed.userData) {
-        const def = createDefaultUser(currentUser);
-        userData = Object.assign(def, parsed.userData, {
-          name: currentUser,
-          portraitDataUrl: (typeof parsed.userData.portraitDataUrl === 'string' && parsed.userData.portraitDataUrl.startsWith('data:image/'))
-            ? parsed.userData.portraitDataUrl
-            : ''
-        });
-        if (parsed.coopBoss) saveCoopBoss(parsed.coopBoss);
-        saveUserData();
+        userData = normalizeUserRecord(currentUser, parsed.userData);
+        if (parsed.coopBoss) saveCoopBoss(parsed.coopBoss, true, true);
+        saveUserData(true, true);
         updateHeaderUI();
         closeSaveModal();
-        showModal('📥', '進度還原成功！', '已完整載入你的本草山海錄存檔與人物頭像！');
+        showModal('📥', '進度還原並同步成功！', '已完整載入你的本草山海錄存檔，並自動上傳同步至雲端！');
       } else if (parsed && (Array.isArray(parsed.party) || Array.isArray(parsed.box) || typeof parsed.catchScore === 'number')) {
         const catches = Number(parsed.catchScore) || 0;
         const badges = Number(parsed.badgeScore) || 0;
@@ -6071,7 +6390,7 @@ function importSaveJSON(event) {
           const hid = allHerbs[i].id;
           userData.herbs[hid] = (userData.herbs[hid] || 0) + 1;
         }
-        saveUserData();
+        saveUserData(true, true);
         updateHeaderUI();
         closeSaveModal();
         AudioEngine.sfxVictory();
@@ -6080,7 +6399,7 @@ function importSaveJSON(event) {
           '舊版存檔無痛轉換成功！',
           '已讀取舊版紀錄（收服 ' + catches + ' / 徽章 ' + badges + ' / 夥伴 ' + totalPkmn + '）\n\n' +
           '🪙 轉化獎勵金幣：+' + bonusCoins + '\n' +
-          '🌿 贈送對應道地藥材：' + herbCount + ' 種！'
+          '🌿 贈送對應道地藥材：' + herbCount + ' 種！\n☁️ 已自動同步至雲端！'
         );
       } else {
         showToast('❌ 無法辨識的存檔格式');
@@ -6150,6 +6469,16 @@ window.openSaveModal = openSaveModal;
 window.closeSaveModal = closeSaveModal;
 window.exportSaveJSON = exportSaveJSON;
 window.importSaveJSON = importSaveJSON;
+window.openCloudModal = openCloudModal;
+window.closeCloudModal = closeCloudModal;
+window.forceCloudSync = forceCloudSync;
+window.copyCloudUid = copyCloudUid;
+window.FAMILY_SYNC_CODE = FAMILY_SYNC_CODE;
+window.CLIENT_ID = CLIENT_ID;
+window.createDefaultCoopBoss = createDefaultCoopBoss;
+window.applyCloudProfileUpdate = applyCloudProfileUpdate;
+window.applyCloudCoopUpdate = applyCloudCoopUpdate;
+window.updateCloudStatusUI = updateCloudStatusUI;
 window.closeModal = closeModal;
 window.openStagesHub = openStagesHub;
 window.exitStagePlay = exitStagePlay;
@@ -6177,6 +6506,250 @@ window.answerFestival = answerFestival;
 refreshLoginHub();
 showScreen('screen-login');
 AudioEngine.updateLabels();
+updateCloudStatusUI('connecting', '正在連接雲端資料庫…', '');
+</script>
+
+<!-- ==================== FIREBASE AUTOMATIC CLOUD SYNC MODULE ==================== -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+  import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+  import { getFirestore, doc, getDoc, setDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+  // 若你要在 GitHub Pages (iPad / iPhone / 筆電) 使用自動雲端同步，
+  // 請將你免費 Firebase 專案的 firebaseConfig 物件貼在下方取代 null 即可！
+  const FALLBACK_FIREBASE_CONFIG = null;
+
+  const appId = typeof __app_id !== 'undefined' ? __app_id : 'bencao-shanhai-3d';
+  const COLLECTION_NAME = 'bencao_saves';
+  const familyCode = window.FAMILY_SYNC_CODE || 'chun_yuyu';
+
+  let firebaseConfig = null;
+  if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+    try {
+      firebaseConfig = typeof __firebase_config === 'string'
+        ? JSON.parse(__firebase_config)
+        : __firebase_config;
+    } catch (e) {
+      firebaseConfig = null;
+    }
+  }
+  if (!firebaseConfig && FALLBACK_FIREBASE_CONFIG && typeof FALLBACK_FIREBASE_CONFIG === 'object') {
+    firebaseConfig = FALLBACK_FIREBASE_CONFIG;
+  }
+
+  let db = null;
+  let auth = null;
+  let authUser = null;
+  const initialLoaded = { Chun: false, Yuyu: false, coopBoss: false };
+  const debounceTimers = {};
+  const pendingWrites = {};
+
+  function getDocRef(key) {
+    // Strict public collaborative path for cross-device family sync across iPad/iPhone/laptop
+    return doc(db, 'artifacts', appId, 'public', 'data', COLLECTION_NAME, `${familyCode}_${key}`);
+  }
+
+  async function writeDocNow(key, payload) {
+    if (!authUser || !db) return;
+    window.updateCloudStatusUI('syncing', '正在同步進度至雲端…', authUser.uid);
+    try {
+      await setDoc(getDocRef(key), payload);
+      delete pendingWrites[key];
+      window.updateCloudStatusUI('synced', 'iPad / iPhone / 筆電即時自動同步中', authUser.uid);
+    } catch (err) {
+      console.warn('Cloud save error:', key, err);
+      window.updateCloudStatusUI('error', '寫入失敗：' + (err && err.message ? err.message : '權限或網路異常'), authUser.uid);
+    }
+  }
+
+  function scheduleWrite(key, payload, immediate, force) {
+    if (!authUser || !db) {
+      // Queue until auth + initial snapshot completes (or force overwrite)
+      pendingWrites[key] = { payload, force: Boolean(force) };
+      return;
+    }
+    if (!initialLoaded[key] && !force) {
+      // Never overwrite an existing cloud save before first read completes
+      pendingWrites[key] = { payload, force: false };
+      return;
+    }
+    pendingWrites[key] = { payload, force: Boolean(force) };
+    if (debounceTimers[key]) {
+      clearTimeout(debounceTimers[key]);
+      delete debounceTimers[key];
+    }
+    if (immediate) {
+      writeDocNow(key, payload);
+    } else {
+      debounceTimers[key] = setTimeout(() => {
+        delete debounceTimers[key];
+        const entry = pendingWrites[key];
+        if (entry) writeDocNow(key, entry.payload);
+      }, 450);
+    }
+  }
+
+  function handleInitialSnapshotComplete(key, exists) {
+    const wasFirst = !initialLoaded[key];
+    initialLoaded[key] = true;
+    if (wasFirst && pendingWrites[key]) {
+      const entry = pendingWrites[key];
+      if (!exists || entry.force) {
+        writeDocNow(key, entry.payload);
+      } else {
+        // Cloud already has real progress; discard unforced default/pre-load edit
+        delete pendingWrites[key];
+      }
+    }
+  }
+
+  async function pullAllOnce() {
+    if (!authUser || !db) {
+      window.updateCloudStatusUI(firebaseConfig ? 'error' : 'unconfigured', firebaseConfig ? '尚未登入雲端' : '尚未填入 FALLBACK_FIREBASE_CONFIG 雲端金鑰', '');
+      return;
+    }
+    window.updateCloudStatusUI('syncing', '正在拉取最新雲端進度…', authUser.uid);
+    try {
+      const keys = ['Chun', 'Yuyu', 'coopBoss'];
+      for (const k of keys) {
+        const snap = await getDoc(getDocRef(k));
+        if (snap.exists()) {
+          if (k === 'coopBoss') window.applyCloudCoopUpdate(snap.data());
+          else window.applyCloudProfileUpdate(k, snap.data(), true);
+        }
+        handleInitialSnapshotComplete(k, snap.exists());
+      }
+      window.updateCloudStatusUI('synced', '已手動拉取並同步最新進度！', authUser.uid);
+    } catch (err) {
+      console.warn('Manual pull failed:', err);
+      window.updateCloudStatusUI('error', '同步失敗：' + (err && err.message ? err.message : '網路異常'), authUser.uid);
+    }
+  }
+
+  window.CloudSync = {
+    ready: false,
+    saveProfile(name, payload, immediate, force) {
+      scheduleWrite(name, payload, immediate, force);
+    },
+    saveCoop(payload, immediate, force) {
+      scheduleWrite('coopBoss', payload, immediate, force);
+    },
+    async applyCoopHit(playerName, dmg, fallbackBoss) {
+      if (!authUser || !db || !initialLoaded.coopBoss) {
+        scheduleWrite('coopBoss', Object.assign({}, fallbackBoss, { _updatedAt: Date.now(), _clientId: window.CLIENT_ID }), true, false);
+        return;
+      }
+      try {
+        const ref = getDocRef('coopBoss');
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(ref);
+          const base = snap.exists()
+            ? Object.assign({}, window.createDefaultCoopBoss(), snap.data())
+            : Object.assign({}, window.createDefaultCoopBoss(), fallbackBoss);
+          if (snap.exists() && base.hp > 0) {
+            base.hp = Math.max(0, Number((base.hp - dmg).toFixed(1)));
+            if (playerName === 'Chun') base.dmgChun = Number(((base.dmgChun || 0) + dmg).toFixed(1));
+            else base.dmgYuyu = Number(((base.dmgYuyu || 0) + dmg).toFixed(1));
+          }
+          base._updatedAt = Date.now();
+          base._clientId = window.CLIENT_ID;
+          tx.set(ref, base);
+        });
+        window.updateCloudStatusUI('synced', '上古四凶戰果已即時同步！', authUser.uid);
+      } catch (err) {
+        console.warn('Co-op tx failed:', err);
+        scheduleWrite('coopBoss', Object.assign({}, fallbackBoss, { _updatedAt: Date.now(), _clientId: window.CLIENT_ID }), true, false);
+      }
+    },
+    forcePull() {
+      pullAllOnce();
+    },
+    flushAll() {
+      if (!authUser || !db) return;
+      Object.keys(pendingWrites).forEach(key => {
+        if (debounceTimers[key]) {
+          clearTimeout(debounceTimers[key]);
+          delete debounceTimers[key];
+        }
+        const entry = pendingWrites[key];
+        if (entry && (initialLoaded[key] || entry.force)) {
+          writeDocNow(key, entry.payload);
+        }
+      });
+    }
+  };
+
+  async function initCloudSync() {
+    if (!firebaseConfig) {
+      window.updateCloudStatusUI('unconfigured', '尚未填入雲端金鑰（目前為單次遊玩模式）', '');
+      return;
+    }
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+      auth = getAuth(app);
+
+      // RULE 3: Authenticate FIRST (custom token priority, then anonymous) and await before any Firestore query
+      if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+        const cred = await signInWithCustomToken(auth, __initial_auth_token);
+        authUser = cred.user;
+      } else {
+        const cred = await signInAnonymously(auth);
+        authUser = cred.user;
+      }
+
+      if (!authUser) {
+        window.updateCloudStatusUI('error', '雲端匿名驗證失敗', '');
+        return;
+      }
+
+      window.CloudSync.ready = true;
+      window.updateCloudStatusUI('syncing', '已連線，正在同步雲端進度…', authUser.uid);
+
+      ['Chun', 'Yuyu'].forEach(name => {
+        let firstSnap = true;
+        onSnapshot(
+          getDocRef(name),
+          (snap) => {
+            if (!authUser) return;
+            if (snap.exists()) {
+              window.applyCloudProfileUpdate(name, snap.data(), firstSnap);
+            }
+            handleInitialSnapshotComplete(name, snap.exists());
+            firstSnap = false;
+            window.updateCloudStatusUI('synced', 'iPad / iPhone / 筆電即時自動同步中', authUser.uid);
+          },
+          (err) => {
+            console.warn('Profile listener error:', name, err);
+            window.updateCloudStatusUI('error', '監聽異常：' + (err && err.message ? err.message : '權限不足'), authUser.uid);
+          }
+        );
+      });
+
+      let firstCoopSnap = true;
+      onSnapshot(
+        getDocRef('coopBoss'),
+        (snap) => {
+          if (!authUser) return;
+          if (snap.exists()) {
+            window.applyCloudCoopUpdate(snap.data());
+          }
+          handleInitialSnapshotComplete('coopBoss', snap.exists());
+          firstCoopSnap = false;
+          window.updateCloudStatusUI('synced', 'iPad / iPhone / 筆電即時自動同步中', authUser.uid);
+        },
+        (err) => {
+          console.warn('Co-op listener error:', err);
+          window.updateCloudStatusUI('error', '協力監聽異常：' + (err && err.message ? err.message : '權限不足'), authUser.uid);
+        }
+      );
+    } catch (err) {
+      console.warn('Cloud init failed:', err);
+      window.updateCloudStatusUI('error', '初始化失敗：' + (err && err.message ? err.message : '請檢查網路或金鑰'), '');
+    }
+  }
+
+  initCloudSync();
 </script>
 </body>
 </html>
