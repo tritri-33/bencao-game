@@ -535,39 +535,37 @@
           <canvas id="exam-canvas" class="pixel-canvas"></canvas>
         </div>
         <div class="text-center space-y-2">
-          <div id="exam-turn-badge" class="inline-block px-3 py-1 rounded-full bg-amber-400 text-stone-950 text-xs font-black">輪到 Chun 作答！</div>
-          <div id="exam-question" class="text-2xl font-black text-amber-200"></div>
-          <div id="exam-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          <div id="exam-turn-badge" class="inline-block px-3 py-1 rounded-full bg-amber-400 border-2 border-stone-950 text-xs font-black text-stone-950">輪到 Chun 作答！</div>
+          <div id="exam-question" class="text-2xl sm:text-3xl font-black text-amber-200"></div>
+          <div id="exam-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1"></div>
         </div>
       </div>
     </section>
 
-  </div><!-- /主容器 -->
+  </div>
 
-  <!-- ==================== 彈窗區 ==================== -->
-
-  <!-- 選冊面板（Step 3: Choose Book 黃色大按鈕風格，無互動英文與力行國小） -->
-  <div id="modal-choose-book" class="hidden fixed inset-0 z-[95] bg-black/75 flex items-center justify-center p-3">
-    <div class="rounded-3xl bg-slate-800 border-4 border-amber-400 p-5 w-full max-w-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between">
-        <h3 class="text-xl font-black text-white">📚 Step 3: Choose Book</h3>
-        <button type="button" onclick="closeChooseBookModal()" class="touch-btn w-8 h-8 rounded-xl bg-slate-700 border border-slate-500 font-black text-white">×</button>
+  <!-- 選冊面板（Step 3: Choose Book） -->
+  <div id="modal-choose-book" class="hidden fixed inset-0 z-[93] bg-black/75 flex items-center justify-center p-3">
+    <div class="scroll-card rounded-3xl p-4 sm:p-5 w-full max-w-3xl space-y-3 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-lg font-black text-amber-200">📚 Step 3: Choose Book</h3>
+        <button type="button" onclick="closeChooseBookModal()" class="touch-btn w-8 h-8 rounded-xl bg-stone-800 border border-stone-600 font-black">×</button>
       </div>
       <div class="space-y-2">
-        <div class="text-xs font-black text-amber-300">📖 Book 系列（1–8）</div>
-        <div id="choose-book-grid-a" class="grid grid-cols-2 gap-2.5"></div>
+        <div class="text-xs font-black text-sky-300">📘 Book 1–8 系列</div>
+        <div id="cb-grid-a" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
       </div>
       <div class="space-y-2">
-        <div class="text-xs font-black text-amber-300">📘 課程系列（OPW / Here We Go / WonderWorld）</div>
-        <div id="choose-book-grid-b" class="grid grid-cols-2 gap-2.5"></div>
+        <div class="text-xs font-black text-emerald-300">📗 OPW / Here We Go / WonderWorld 系列</div>
+        <div id="cb-grid-b" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
       </div>
       <div class="text-center pt-1">
-        <button type="button" onclick="closeChooseBookModal()" class="touch-btn px-4 py-1.5 rounded-xl bg-slate-700 text-xs font-black text-amber-200">← 返回遊戲</button>
+        <button type="button" onclick="closeChooseBookModal()" class="touch-btn px-5 py-2 rounded-xl bg-stone-700 border border-stone-500 text-xs font-black text-white">← 返回</button>
       </div>
     </div>
   </div>
 
-  <!-- 職業殿（樹狀轉職圖） -->
+  <!-- 職業殿（常駐 3D 互動預覽舞台 + 樹狀轉職圖） -->
   <div id="modal-job" class="hidden fixed inset-0 z-[90] bg-black/75 flex items-center justify-center p-2 sm:p-3">
     <div class="scroll-card rounded-3xl p-4 sm:p-5 w-full max-w-6xl space-y-3 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between gap-2">
@@ -578,6 +576,38 @@
         <button type="button" onclick="renderJobModal('tree')" id="jtab-tree" class="touch-btn px-3 py-1.5 rounded-xl bg-amber-400 text-stone-950 font-black">🌳 樹狀轉職圖</button>
         <button type="button" onclick="renderJobModal('promote')" id="jtab-promote" class="touch-btn px-3 py-1.5 rounded-xl bg-stone-800 text-stone-200 font-black">⬆️ 我的晉升</button>
         <button type="button" onclick="renderJobModal('items')" id="jtab-items" class="touch-btn px-3 py-1.5 rounded-xl bg-stone-800 text-stone-200 font-black">🎒 專屬道具</button>
+      </div>
+      <!-- 常駐選中職業資訊卡 + 右側紅框處常駐 3D 互動預覽舞台（跨分頁不重建 WebGL） -->
+      <div class="rounded-2xl bg-stone-950/90 border-2 border-sky-400/60 p-3 space-y-2.5 text-xs">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
+          <div id="job-selected-info" class="md:col-span-5 flex flex-col justify-between gap-2 min-w-0"></div>
+          <!-- 紅框處：常駐 3D 互動預覽舞台 -->
+          <div id="job-preview-stage" class="md:col-span-7 relative rounded-2xl border-2 border-amber-400/80 overflow-hidden bg-gradient-to-b from-sky-500/90 via-indigo-900/80 to-emerald-700/85 h-56 sm:h-60 md:h-56 shadow-inner">
+            <canvas id="job-preview-canvas" class="pixel-canvas"></canvas>
+            <!-- 若環境不支援 WebGL 時自動退回彩繪立繪 -->
+            <div id="job-preview-fallback" class="hidden absolute inset-0 flex items-center justify-center p-2"></div>
+            <!-- 左上標題膠囊 -->
+            <div class="absolute top-2 left-2 flex items-center gap-1.5 pointer-events-none max-w-[62%]">
+              <span id="job-preview-badge" class="px-2 py-0.5 rounded-full bg-stone-950/80 border border-amber-300/80 text-[10px] font-black text-amber-200 truncate">🌱 學徒</span>
+              <span class="hidden sm:inline px-1.5 py-0.5 rounded-full bg-black/55 text-[9px] font-bold text-sky-100 whitespace-nowrap">拖曳 360°</span>
+            </div>
+            <!-- 右上鏡頭切換 -->
+            <div class="absolute top-2 right-2 flex gap-1 pointer-events-auto">
+              <button type="button" onclick="JobPreview3D.setCam('full')" class="touch-btn px-1.5 py-0.5 rounded-lg bg-stone-950/80 border border-amber-300/60 text-[10px] font-black text-amber-100">全身</button>
+              <button type="button" onclick="JobPreview3D.setCam('front')" class="touch-btn px-1.5 py-0.5 rounded-lg bg-stone-950/80 border border-amber-300/60 text-[10px] font-black text-amber-100">正面</button>
+              <button type="button" onclick="JobPreview3D.setCam('back')" class="touch-btn px-1.5 py-0.5 rounded-lg bg-stone-950/80 border border-amber-300/60 text-[10px] font-black text-amber-100">背面</button>
+            </div>
+            <!-- 底部動作測試與自動旋轉列 -->
+            <div class="absolute bottom-2 left-2 right-2 flex justify-center gap-1 flex-wrap pointer-events-auto">
+              <button type="button" onclick="JobPreview3D.setPose('idle')" class="touch-btn px-2 py-0.5 rounded-lg bg-stone-900/85 border border-stone-500 text-[10px] font-black text-white">🧍 待機</button>
+              <button type="button" onclick="JobPreview3D.setPose('attack')" class="touch-btn px-2 py-0.5 rounded-lg bg-rose-600/90 border border-stone-950 text-[10px] font-black text-white">⚔️ 揮擊</button>
+              <button type="button" onclick="JobPreview3D.setPose('magic')" class="touch-btn px-2 py-0.5 rounded-lg bg-purple-600/90 border border-stone-950 text-[10px] font-black text-white">✨ 施法</button>
+              <button type="button" onclick="JobPreview3D.setPose('defend')" class="touch-btn px-2 py-0.5 rounded-lg bg-sky-500/90 border border-stone-950 text-[10px] font-black text-stone-950">🛡️ 舉盾</button>
+              <button type="button" id="job-preview-autospin" onclick="JobPreview3D.toggleAutoSpin()" class="touch-btn px-2 py-0.5 rounded-lg bg-amber-400/95 border border-stone-950 text-[10px] font-black text-stone-950">🔄 自動轉</button>
+            </div>
+          </div>
+        </div>
+        <div id="job-selected-action" class="w-full"></div>
       </div>
       <div id="job-modal-body" class="space-y-3 text-xs"></div>
     </div>
@@ -1027,6 +1057,146 @@
       healer:     { outfit:'lotus_dress', headwear:'halo', basket:'umbrella', shoes:'cloud', necklace:'lotus_gem', desc:'碧玉蓮花衣＋翠光聖環＋飄浮藥香燈籠與仙瓣' },
       summoner:   { outfit:'taoist', headwear:'fox_mask', basket:'fox_tail', shoes:'gold_slip', necklace:'compass', desc:'幽紋靈袍＋懸浮黃紙靈符陣＋環繞幽火精靈' }
     };
+
+    // 全 39 種職業的個別專屬升級造型、特徵說明與 2D 彩繪立繪
+    const JOB_CUSTOM_LOOKS = {
+      paladin_2:       { outfit:'armor_general', headwear:'crown', basket:'none', shoes:'knight_greave', necklace:'sun_medal', desc:'大型白金十字聖盾＋黃金護冕＋聖光肩鎧＋浮動守護盾片' },
+      light_paladin_3: { outfit:'armor_general', headwear:'halo', basket:'none', shoes:'knight_greave', necklace:'sun_medal', desc:'超大白金十字聖盾＋金色天使光翼＋雙重聖光環＋皇冕' },
+      aegis_3:         { outfit:'armor_general', headwear:'crown', basket:'dragon_cape', shoes:'knight_greave', necklace:'sun_medal', desc:'玄藍十字巨盾＋雙重浮動堡壘壁壘＋帝王鎧甲角盔' },
+      guardian_2:      { outfit:'armor_general', headwear:'crown', basket:'none', shoes:'knight_greave', necklace:'amber', desc:'磐石超巨方壁塔盾＋厚重重鎧＋黃金護胸盾徽' },
+      mountain_3:      { outfit:'armor_general', headwear:'crown', basket:'dragon_cape', shoes:'knight_greave', necklace:'amber', desc:'山岳級金邊巨壁塔盾＋赤金護鎧＋環繞岩石晶盾' },
+      immovable_3:     { outfit:'armor_general', headwear:'halo', basket:'none', shoes:'knight_greave', necklace:'sun_medal', desc:'金剛方壁巨盾＋背後旋轉烈焰明王法輪＋不破聖環' },
+      warrior_2:       { outfit:'knight', headwear:'hairpin', basket:'sword_case', shoes:'knight_greave', necklace:'dragon_tooth', desc:'寬刃騎士巨劍＋赤焰肩刃＋藍金披風與鋼藍戰靴' },
+      sword_saint_3:   { outfit:'hanfu_jade', headwear:'phoenix_pin', basket:'none', shoes:'cloud', necklace:'jade', desc:'背後五柄浮空青鋒飛劍陣＋玉色劍仙長袍＋赤金髮簪' },
+      berserker_3:     { outfit:'knight', headwear:'none', basket:'dragon_cape', shoes:'knight_greave', necklace:'dragon_tooth', desc:'頭頂燃燒雙角＋巨型火焰雙面戰斧＋狂焰紅披風' },
+      assassin_2:      { outfit:'ninja', headwear:'hairpin', basket:'none', shoes:'ninja_tabi', necklace:'moon_drop', desc:'夜影蒙面圍巾＋雙手彎曲短刃＋浮動暗影手裡劍' },
+      shadow_3:        { outfit:'ninja', headwear:'fox_mask', basket:'dragon_cape', shoes:'ninja_tabi', necklace:'ruby_heart', desc:'暗紫影刃雙匕＋狐面＋環繞紫色飛刃與暗影披風' },
+      gale_ninja_3:    { outfit:'ninja', headwear:'hairpin', basket:'none', shoes:'ninja_tabi', necklace:'jade', desc:'疾風翠青圍巾＋旋轉風遁手裡劍＋翠綠風環' },
+      monk_2:          { outfit:'taoist', headwear:'none', basket:'gourd', shoes:'cloud', necklace:'amber', desc:'胸前巨大黃金佛門念珠＋金色拳氣雙腕＋大酒葫' },
+      fist_monk_3:     { outfit:'knight', headwear:'hairpin', basket:'none', shoes:'cloud', necklace:'amber', desc:'烈焰黃金鬥氣拳套＋環繞金珠拳陣＋赤紅戰帶' },
+      arhat_3:         { outfit:'taoist', headwear:'halo', basket:'none', shoes:'gold_slip', necklace:'amber', desc:'背後旋轉金色如來大法環＋金身拳氣＋巨大念珠' },
+      mage_2:          { outfit:'witch_star', headwear:'witch_hat', basket:'none', shoes:'wing_boot', necklace:'crystal', desc:'高頂星辰巫師帽＋旋轉紫晶星環＋奧術法杖' },
+      archmage_3:      { outfit:'witch_star', headwear:'witch_hat', basket:'none', shoes:'wing_boot', necklace:'star_pend', desc:'環繞火冰風雷四元素大法球＋雙重奧術星環＋星辰寶杖' },
+      star_sage_3:     { outfit:'witch_star', headwear:'halo', basket:'star_halo', shoes:'wing_boot', necklace:'moon_drop', desc:'金色新月星盤光輪＋閃爍星辰衛星＋星雲巫師袍' },
+      archer_2:        { outfit:'hanfu_jade', headwear:'beret', basket:'sword_case', shoes:'boots', necklace:'jade', desc:'翠綠精靈彎弓＋背負羽箭箭筒＋獵人貝雷帽' },
+      ranger_3:        { outfit:'hanfu_jade', headwear:'leaf_sprout', basket:'wings_fairy', shoes:'wing_boot', necklace:'star_pend', desc:'黃金長弓＋背負羽毛箭筒＋疾風青羽飾' },
+      hunter_3:        { outfit:'desert_nomad', headwear:'bamboo_hat', basket:'herb_basket', shoes:'boots', necklace:'dragon_tooth', desc:'粗獷山林獵弓＋背負雙箭與採藥籃＋竹笠鬥篷' },
+      cleric_2:        { outfit:'lotus_dress', headwear:'halo', basket:'none', shoes:'cloud', necklace:'lotus_gem', desc:'白金牧師披肩＋聖光十字牧杖＋潔白小天使羽翼' },
+      high_priest_3:   { outfit:'lotus_dress', headwear:'halo', basket:'none', shoes:'cloud', necklace:'lotus_gem', desc:'超大發光天使聖翼＋雙重太陽聖環＋翠蓮寶杖＋飄浮藥燈' },
+      herb_immortal_3: { outfit:'hanfu_jade', headwear:'flower_crown', basket:'gourd', shoes:'jade_shoe', necklace:'jade', desc:'環繞盛開粉玉九蓮瓣＋發光仙葫＋翠綠靈蝶飄飛' },
+      bard_2:          { outfit:'princess_puff', headwear:'beret', basket:'pipa', shoes:'gold_slip', necklace:'bell', desc:'浮動黃金豎琴＋彩光音符飄舞＋優雅禮服貝雷帽' },
+      royal_bard_3:    { outfit:'princess_puff', headwear:'crown', basket:'none', shoes:'gold_slip', necklace:'bell', desc:'御前璀璨大豎琴＋七彩旋繞音符＋金色皇冠禮裝' },
+      shaman_3:        { outfit:'desert_nomad', headwear:'flower_crown', basket:'lantern_pack', shoes:'jade_shoe', necklace:'compass', desc:'靈木鹿角頭冠＋五行元素圖騰靈球＋自然護盾' },
+      beastmaster_2:   { outfit:'taoist', headwear:'fox_mask', basket:'fox_tail', shoes:'boots', necklace:'compass', desc:'身旁伴飛可愛火狐靈寵＋九尾絨尾＋狐面靈袍' },
+      beast_emperor_3: { outfit:'phoenix_robe', headwear:'crown', basket:'fox_tail', shoes:'gold_slip', necklace:'phoenix_bead', desc:'左伴可愛赤尾火狐・右伴青玉小龍・皇冠紅金帝袍' },
+      spirit_sage_3:   { outfit:'lotus_dress', headwear:'flower_crown', basket:'wings_fairy', shoes:'wing_boot', necklace:'moon_drop', desc:'三隻扇翼發光小精靈環繞＋翠綠仙羽翼＋花冠' },
+      necromancer_2:   { outfit:'taoist', headwear:'witch_hat', basket:'dragon_cape', shoes:'ninja_tabi', necklace:'crystal', desc:'環繞可愛幽藍小鬼火精靈＋幽魂披風＋紫晶法帽' },
+      nether_mage_3:   { outfit:'taoist', headwear:'crown', basket:'dragon_cape', shoes:'ninja_tabi', necklace:'ruby_heart', desc:'三大發光青紫幽魂骷髏伴飛＋暗金鬼王披風＋魂燈' },
+      soul_guide_3:    { outfit:'taoist', headwear:'halo', basket:'lantern_pack', shoes:'cloud', necklace:'moon_drop', desc:'青藍靈魂引路燈＋溫柔幽藍雙靈＋銀月光環' }
+    };
+
+    function getJobVisualTheme(jobId) {
+      const j = JOBS[jobId] || JOBS.apprentice;
+      const base = JOB_VISUAL_THEMES[j.branch] || JOB_VISUAL_THEMES.apprentice;
+      const custom = JOB_CUSTOM_LOOKS[j.id];
+      return custom ? { ...base, ...custom } : base;
+    }
+
+    function getJobPreviewLook(baseAvatar, jobId) {
+      const base = { ...createDefaultAvatar(currentUser || 'Chun'), ...(baseAvatar || {}) };
+      const th = getJobVisualTheme(jobId);
+      return { ...base, outfit: th.outfit, headwear: th.headwear, basket: th.basket, shoes: th.shoes, necklace: th.necklace };
+    }
+
+    function getJobPreviewEquip(jobId) {
+      const j = JOBS[jobId] || JOBS.apprentice;
+      const lv = j.tier === 3 ? 18 : (j.tier === 2 ? 12 : (j.tier === 1 ? 6 : 1));
+      const w = WEAPON_CATALOG.find(x => x.branch === j.branch && x.level === lv) || WEAPON_CATALOG[0];
+      const s = SHIELD_CATALOG.find(x => x.branch === j.branch && x.level === lv) || SHIELD_CATALOG[0];
+      return { weapon: w, shield: s };
+    }
+
+    // Q 版彩色人物立繪 SVG（用於樹狀職業圖節點、我的晉升卡片與 WebGL 退回畫面）
+    function getJobPortraitSvg(jobInput) {
+      const j = typeof jobInput === 'string' ? (JOBS[jobInput] || JOBS.apprentice) : (jobInput || JOBS.apprentice);
+      const id = j.id;
+      const br = j.branch;
+      const bgMap = {
+        apprentice: ['#bbf7d0','#16a34a'], tank: ['#bae6fd','#0369a1'], melee: ['#fed7aa','#c2410c'],
+        ranged: ['#e9d5ff','#6b21a8'], healer: ['#a7f3d0','#047857'], summoner: ['#fecdd3','#9f1239']
+      };
+      const [bg1, bg2] = bgMap[br] || bgMap.apprentice;
+      const clothMap = {
+        apprentice:'#3b82f6', tank:'#0284c7', melee:'#ea580c', ranged:'#6d28d9', healer:'#10b981', summoner:'#881337'
+      };
+      const cloth = id === 'beast_emperor_3' ? '#e11d48' : (id === 'high_priest_3' || id === 'cleric_2' ? '#ecfdf5' : (id === 'sword_saint_3' ? '#059669' : (clothMap[br] || '#3b82f6')));
+      const hair = (br === 'healer' ? '#78350f' : (br === 'ranged' ? '#4c1d95' : (br === 'summoner' ? '#312e81' : '#1f2937')));
+      let backSvg = '';
+      let headTopSvg = '';
+      let propSvg = '';
+
+      if (id === 'light_paladin_3' || id === 'high_priest_3' || id === 'cleric_2') {
+        const wc = id === 'high_priest_3' ? '#fef9c3' : '#f8fafc';
+        backSvg += `<path d="M32,38 Q10,16 6,34 Q12,42 26,44 Z" fill="${wc}" stroke="#facc15" stroke-width="1.5"/>`;
+        backSvg += `<path d="M32,38 Q54,16 58,34 Q52,42 38,44 Z" fill="${wc}" stroke="#facc15" stroke-width="1.5"/>`;
+      }
+      if (id === 'sword_saint_3') {
+        [-18,-9,0,9,18].forEach((a, idx) => {
+          backSvg += `<g transform="translate(32 34) rotate(${a * 2.2})"><rect x="-2" y="-26" width="4" height="20" rx="2" fill="${idx%2?'#38bdf8':'#6ee7b7'}" stroke="#0f172a" stroke-width="1"/></g>`;
+        });
+      }
+      if (id === 'immovable_3' || id === 'arhat_3' || id === 'archmage_3' || id === 'star_sage_3') {
+        backSvg += `<circle cx="32" cy="30" r="21" fill="none" stroke="${br==='ranged'?'#e879f9':'#facc15'}" stroke-width="2.5" stroke-dasharray="5,3"/>`;
+      }
+      if (id === 'apprentice') {
+        headTopSvg = `<polygon points="10,20 32,7 54,20" fill="#d97706" stroke="#78350f" stroke-width="1.5"/>`;
+        propSvg = `<rect x="44" y="34" width="6" height="22" rx="2" fill="#92400e"/><circle cx="47" cy="33" r="4" fill="#4ade80"/>`;
+      } else if (br === 'tank') {
+        headTopSvg = `<polygon points="20,16 24,8 32,13 40,8 44,16" fill="#facc15" stroke="#78350f" stroke-width="1.2"/>`;
+        const shFill = (id === 'paladin_2' || id === 'light_paladin_3') ? '#f8fafc' : (id === 'mountain_3' ? '#94a3b8' : '#0ea5e9');
+        propSvg = `<path d="M40,28 H57 V43 Q57,54 48.5,58 Q40,54 40,43 Z" fill="${shFill}" stroke="#facc15" stroke-width="2.2"/>
+                   <rect x="47" y="32" width="3" height="20" fill="#facc15"/><rect x="43" y="38" width="11" height="3" fill="#facc15"/>`;
+      } else if (id === 'berserker_3') {
+        headTopSvg = `<path d="M20,18 Q12,10 18,6 Q22,12 24,16 Z M44,18 Q52,10 46,6 Q42,12 40,16 Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="1"/>`;
+        propSvg = `<rect x="48" y="24" width="3.5" height="28" fill="#78350f"/><path d="M42,26 Q50,20 58,26 L56,36 Q50,32 42,36 Z" fill="#f97316" stroke="#7c2d12" stroke-width="1.2"/>`;
+      } else if (br === 'melee') {
+        headTopSvg = `<rect x="18" y="16" width="28" height="4.5" rx="2" fill="#ef4444"/>`;
+        propSvg = `<rect x="46" y="18" width="4" height="30" rx="1" transform="rotate(15 48 34)" fill="#e2e8f0" stroke="#475569" stroke-width="1"/>`;
+      } else if (id === 'archer_2' || id === 'ranger_3' || id === 'hunter_3') {
+        headTopSvg = `<ellipse cx="32" cy="14" rx="14" ry="5" fill="#15803d"/>`;
+        propSvg = `<path d="M44,18 Q58,34 44,50" fill="none" stroke="#facc15" stroke-width="3"/><line x1="44" y1="18" x2="44" y2="50" stroke="#fef9c3" stroke-width="1"/>`;
+      } else if (br === 'ranged') {
+        headTopSvg = `<ellipse cx="32" cy="18" rx="18" ry="4" fill="#4c1d95"/><polygon points="20,18 32,3 44,18" fill="#5b21b6" stroke="#facc15" stroke-width="1"/>`;
+        propSvg = id === 'archmage_3'
+          ? `<circle cx="12" cy="24" r="4" fill="#ef4444"/><circle cx="52" cy="24" r="4" fill="#38bdf8"/><circle cx="12" cy="46" r="4" fill="#22c55e"/><circle cx="52" cy="46" r="4" fill="#facc15"/>`
+          : `<line x1="48" y1="22" x2="48" y2="56" stroke="#78350f" stroke-width="3"/><circle cx="48" cy="20" r="5" fill="#c084fc" stroke="#fef08a" stroke-width="1.5"/>`;
+      } else if (br === 'healer') {
+        headTopSvg = `<ellipse cx="32" cy="9" rx="12" ry="3.2" fill="none" stroke="#facc15" stroke-width="2.2"/>`;
+        propSvg = (id === 'bard_2' || id === 'royal_bard_3')
+          ? `<path d="M45,48 Q42,30 53,28 Q57,36 53,48 Z" fill="none" stroke="#facc15" stroke-width="2.5"/><text x="12" y="26" font-size="11">♪</text>`
+          : `<line x1="48" y1="24" x2="48" y2="55" stroke="#b45309" stroke-width="2.5"/><circle cx="48" cy="23" r="5" fill="#34d399" stroke="#facc15" stroke-width="1.5"/>`;
+      } else if (id === 'beastmaster_2' || id === 'beast_emperor_3') {
+        headTopSvg = id === 'beast_emperor_3' ? `<polygon points="20,16 24,7 32,12 40,7 44,16" fill="#facc15"/>` : '';
+        propSvg = `<circle cx="12" cy="44" r="6" fill="#f97316" stroke="#fff" stroke-width="1"/><polygon points="8,40 10,34 14,39" fill="#f97316"/><circle cx="52" cy="42" r="6" fill="#10b981" stroke="#fde047" stroke-width="1"/>`;
+      } else if (br === 'summoner') {
+        headTopSvg = `<rect x="36" y="13" width="11" height="10" rx="2" fill="#f8fafc" stroke="#dc2626" stroke-width="1.2"/>`;
+        propSvg = `<circle cx="12" cy="26" r="5" fill="#67e8f9" opacity="0.9"/><circle cx="52" cy="28" r="5" fill="#c084fc" opacity="0.9"/><circle cx="14" cy="30" r="1" fill="#0f172a"/><circle cx="50" cy="30" r="1" fill="#0f172a"/>`;
+      }
+
+      const stars = j.tier > 0 ? '★'.repeat(j.tier) : '';
+      return `<svg viewBox="0 0 64 64" class="w-full h-full block rounded-xl" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="jbg_${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs>
+        <rect width="64" height="64" rx="12" fill="url(#jbg_${id})"/>
+        ${backSvg}
+        <rect x="20" y="38" width="24" height="22" rx="7" fill="${cloth}" stroke="#0f172a" stroke-width="1.6"/>
+        <circle cx="32" cy="27" r="12" fill="#fde2c4" stroke="#0f172a" stroke-width="1.6"/>
+        <path d="M20,25 Q22,12 32,12 Q42,12 44,25 Q39,19 32,20 Q25,19 20,25 Z" fill="${hair}"/>
+        <circle cx="28" cy="27" r="2" fill="#0f172a"/><circle cx="36" cy="27" r="2" fill="#0f172a"/>
+        <path d="M29,32 Q32,35 35,32" fill="none" stroke="#9a3412" stroke-width="1.5" stroke-linecap="round"/>
+        ${headTopSvg}${propSvg}
+        ${stars ? `<text x="6" y="13" font-size="9" font-weight="900" fill="#fef08a" stroke="#78350f" stroke-width="0.6">${stars}</text>` : ''}
+      </svg>`;
+    }
 
     const JOBS = {
       apprentice:       { id:'apprentice', name:'學徒', branch:'apprentice', tier:0, parent:null, req:0, desc:'基礎木棍斬＋星火小魔法＋微風治癒術（累計20點即可轉職）' },
@@ -1646,6 +1816,8 @@
     let selectedJobTreeNode = 'apprentice';
     let jobTreeBranchFilter = 'all';
     let jobAutoApplyLook = true;
+    let jobTreeShowAll = false;
+    let currentJobModalTab = 'tree';
     let coopBossState = { level: 1, hp: 40, maxHp: 40, dmgChun: 0, dmgYuyu: 0, activePlayers: { Chun: 0, Yuyu: 0 } };
     const BATTLE_MODE_CONFIG = {
       word:       { label: '單字選擇', mul: 1, dmgMul: 1.0 },
@@ -1862,6 +2034,7 @@
       // 職業腳底光環
       const branch = opts.jobBranch || 'apprentice';
       const jobTier = Number(opts.jobTier || 0);
+      const jobId = opts.jobId || '';
       const jobFxNodes = [];
       if (branch !== 'apprentice') {
         const bDef = JOB_BRANCHES[branch] || JOB_BRANCHES.apprentice;
@@ -1949,35 +2122,108 @@
       placeMesh(shieldMesh, -0.08, -armH * 0.56, 0.12, 0, -0.35, 0);
       leftArm.add(shieldMesh);
 
-      // 頭部與動漫臉部貼圖（僅套用於 +Z 正面 material index 4！）
+      // 若為具指標性盾牌/武器的進階職業，先切換或加強手上裝備避免重疊
+      const addCustomWeapon = (g) => { weaponMesh.visible = false; placeMesh(g, 0, -armH * 0.92, 0.12, -1.2, 0, 0); rightArm.add(g); };
+      const addCustomShield = (g) => { shieldMesh.visible = false; placeMesh(g, -0.14, -armH * 0.54, 0.24, 0, -0.22, 0); leftArm.add(g); };
+      const whiteMat = matStd(0xf8fafc, 0.3, 0.25);
+      const crossGlow = matStd(0xfacc15, 0.15, 0.75, 0xfbbf24, 0.65);
+
+      if (jobId === 'paladin_2' || jobId === 'light_paladin_3' || jobId === 'aegis_3') {
+        const sc = jobId === 'light_paladin_3' ? 1.15 : 1.0;
+        const sh = new THREE.Group();
+        const bodyCol = jobId === 'aegis_3' ? 0x0284c7 : 0xf8fafc;
+        const crossMat = jobId === 'aegis_3' ? matStd(0x67e8f9, 0.15, 0.6, 0x38bdf8, 0.85) : crossGlow;
+        addBox(sh, 0.76 * sc, 0.92 * sc, 0.11, matStd(bodyCol, 0.25, 0.45), 0, 0.04, 0);
+        addCyl(sh, 0.38 * sc, 0.04, 0.34 * sc, 4, matStd(bodyCol, 0.25, 0.45), 0, -0.58 * sc, 0, 0, Math.PI / 4, 0);
+        // 立體黃金外框
+        addBox(sh, 0.82 * sc, 0.08, 0.13, goldMat, 0, 0.48 * sc, 0.01);
+        addBox(sh, 0.08, 0.96 * sc, 0.13, goldMat, -0.38 * sc, 0.04, 0.01);
+        addBox(sh, 0.08, 0.96 * sc, 0.13, goldMat, 0.38 * sc, 0.04, 0.01);
+        // 鮮明巨大十字圖案（凸出於正面防止閃爍）
+        addBox(sh, 0.16 * sc, 0.82 * sc, 0.08, crossMat, 0, -0.02, 0.085);
+        addBox(sh, 0.56 * sc, 0.16 * sc, 0.08, crossMat, 0, 0.12 * sc, 0.085);
+        addCustomShield(sh);
+      } else if (jobId === 'guardian_2' || jobId === 'mountain_3' || jobId === 'immovable_3') {
+        const sh = new THREE.Group();
+        const wallCol = jobId === 'mountain_3' ? 0x64748b : (jobId === 'immovable_3' ? 0xd97706 : 0x334155);
+        addBox(sh, 0.84, 1.16, 0.14, matStd(wallCol, 0.4, 0.6), 0, -0.02, 0);
+        addBox(sh, 0.88, 0.1, 0.16, goldMat, 0, 0.54, 0.01);
+        addBox(sh, 0.88, 0.1, 0.16, goldMat, 0, -0.58, 0.01);
+        addBox(sh, 0.28, 0.36, 0.08, goldMat, 0, 0.08, 0.1);
+        addCustomShield(sh);
+      } else if (jobId === 'berserker_3') {
+        const axe = new THREE.Group();
+        addCyl(axe, 0.055, 0.065, 1.25, 8, matStd(0x451a03, 0.7), 0, 0.62, 0);
+        addBox(axe, 0.68, 0.42, 0.1, matStd(0xef4444, 0.2, 0.6, 0xf97316, 0.75), 0, 1.05, 0);
+        addBox(axe, 0.74, 0.12, 0.12, goldMat, 0, 1.05, 0);
+        addCustomWeapon(axe);
+      } else if (jobId === 'cleric_2' || jobId === 'high_priest_3') {
+        const staff = new THREE.Group();
+        addCyl(staff, 0.045, 0.055, 1.32, 8, goldMat, 0, 0.66, 0);
+        addBox(staff, 0.1, 0.38, 0.08, crossGlow, 0, 1.38, 0);
+        addBox(staff, 0.3, 0.1, 0.08, crossGlow, 0, 1.42, 0);
+        addSph(staff, 0.13, matStd(0x34d399, 0.15, 0.3, 0x10b981, 0.9), 0, 1.42, 0.06);
+        addCustomWeapon(staff);
+        shieldMesh.visible = false;
+      } else if (jobId === 'archer_2' || jobId === 'ranger_3' || jobId === 'hunter_3') {
+        const bow = new THREE.Group();
+        const bMat = matStd(jobId === 'ranger_3' ? 0xfacc15 : 0x78350f, 0.4, 0.4);
+        const arc = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.045, 6, 16, Math.PI), bMat);
+        placeMesh(arc, 0, 0, 0.12, 0, Math.PI / 2, -Math.PI / 2);
+        bow.add(arc);
+        addCyl(bow, 0.012, 0.012, 1.1, 4, whiteMat, 0, 0, 0.12);
+        addCustomShield(bow);
+      }
+
+      // 頭部（動漫 Canvas 臉部貼圖 ＋ 頸部 ＋ 10 種耳型 ＋ 擺動耳環）
       const headGroup = new THREE.Group();
-      placeMesh(headGroup, 0, hipY + torsoH + 0.36 * bp.head, 0);
+      placeMesh(headGroup, 0, hipY + torsoH + 0.35 * bp.head + 0.02, 0);
       headGroup.scale.setScalar(bp.head);
-      const fCanvas = document.createElement('canvas');
-      fCanvas.width = 256; fCanvas.height = 256;
-      drawAnimeFaceOnContext(fCanvas.getContext('2d'), av);
-      const fTex = new THREE.CanvasTexture(fCanvas);
-      const faceMats = [skinMat, skinMat, skinMat, skinMat, new THREE.MeshStandardMaterial({ map: fTex, roughness: 0.72 }), skinMat];
-      headGroup.add(new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.68, 0.66), faceMats));
+
+      const faceCanvas = document.createElement('canvas');
+      faceCanvas.width = 256;
+      faceCanvas.height = 256;
+      const fctx = faceCanvas.getContext('2d');
+      drawAnimeFaceOnContext(fctx, av);
+      const faceTex = new THREE.CanvasTexture(faceCanvas);
+      const headMats = [
+        skinMat, skinMat, skinMat, skinMat,
+        new THREE.MeshStandardMaterial({ map: faceTex, roughness: 0.65, metalness: 0.02 }),
+        hairMat
+      ];
+      const headMesh = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.7, 0.68), headMats);
+      headGroup.add(headMesh);
+      addCyl(torsoGroup, 0.11, 0.12, 0.16, 8, skinMat, 0, torsoH * 0.5 + 0.04, 0);
       bodyPivot.add(headGroup);
 
-      // 耳朵 (10 種) + 擺動耳環 (15 種)
       const earringsGroup = [];
-      const earDef = av.ear || 'human';
       const earObj = AVATAR_OPTS.earrings.find(e => e.id === av.earring);
+      const earType = av.ear || 'human';
       [-1, 1].forEach(side => {
-        if (earDef === 'cat' || earDef === 'fox' || earDef === 'wolf') {
-          addCyl(headGroup, 0.01, 0.13, earDef === 'fox' ? 0.3 : 0.22, 4, hairMat, side * 0.24, 0.45, 0, 0, 0, side * -0.18);
-        } else if (earDef === 'bunny') {
-          addBox(headGroup, 0.13, 0.46, 0.08, skinMat, side * 0.2, 0.58, -0.04, -0.12, 0, side * -0.1);
-        } else if (earDef === 'bear') {
-          addSph(headGroup, 0.12, hairMat, side * 0.28, 0.39, 0);
-        } else if (earDef === 'dragon') {
-          addCyl(headGroup, 0.02, 0.09, 0.3, 6, goldMat, side * 0.24, 0.48, -0.05, -0.3, 0, side * -0.25);
-        } else if (earDef === 'elf' || earDef === 'wing') {
-          addBox(headGroup, 0.22, 0.09, 0.07, earDef === 'wing' ? matStd(0xffffff, 0.3, 0.2) : skinMat, side * 0.44, 0.02, -0.02, 0, 0, side * 0.3);
+        if (earType === 'elf') {
+          addCyl(headGroup, 0.01, 0.08, 0.28, 4, skinMat, side * 0.44, 0.02, 0, 0, 0, -side * 1.15);
+        } else if (earType === 'cat') {
+          addCyl(headGroup, 0.02, 0.13, 0.26, 3, hairMat, side * 0.24, 0.46, 0.04, 0, 0, -side * 0.2);
+          addCyl(headGroup, 0.01, 0.07, 0.16, 3, matStd(0xf9a8d4, 0.6), side * 0.24, 0.44, 0.09, 0, 0, -side * 0.2);
+        } else if (earType === 'fox') {
+          addCyl(headGroup, 0.02, 0.14, 0.36, 3, matStd(0xf97316, 0.6), side * 0.26, 0.52, 0.02, 0, 0, -side * 0.26);
+          addCyl(headGroup, 0.01, 0.08, 0.22, 3, matStd(0xffffff, 0.6), side * 0.26, 0.5, 0.08, 0, 0, -side * 0.26);
+        } else if (earType === 'bunny') {
+          addBox(headGroup, 0.13, 0.48, 0.09, matStd(0xf8fafc, 0.7), side * 0.2, 0.58, -0.02, 0, 0, -side * 0.15);
+          addBox(headGroup, 0.07, 0.34, 0.05, matStd(0xfbcfe8, 0.7), side * 0.2, 0.56, 0.03, 0, 0, -side * 0.15);
+        } else if (earType === 'bear') {
+          addSph(headGroup, 0.14, hairMat, side * 0.28, 0.42, 0, 1, 1, 0.65);
+          addSph(headGroup, 0.08, matStd(0xfde68a, 0.6), side * 0.28, 0.42, 0.06, 1, 1, 0.5);
+        } else if (earType === 'wolf') {
+          addCyl(headGroup, 0.02, 0.12, 0.3, 4, matStd(0x475569, 0.65), side * 0.26, 0.48, 0, 0, 0, -side * 0.28);
+        } else if (earType === 'dragon') {
+          addCyl(headGroup, 0.02, 0.08, 0.34, 6, matStd(0xfacc15, 0.3, 0.6), side * 0.26, 0.5, -0.04, -0.25, 0, -side * 0.35);
+        } else if (earType === 'wing') {
+          addBox(headGroup, 0.26, 0.13, 0.04, matStd(0xe0f2fe, 0.3, 0.2, 0x38bdf8, 0.4), side * 0.48, 0.06, -0.02, 0, 0, side * 0.25);
+        } else if (earType === 'shell') {
+          addSph(headGroup, 0.12, matStd(0x67e8f9, 0.25, 0.3), side * 0.4, 0, 0, 0.5, 1.1, 1.0);
         } else {
-          addBox(headGroup, 0.09, 0.16, 0.1, skinMat, side * 0.39, -0.02, 0);
+          addBox(headGroup, 0.09, 0.18, 0.1, skinMat, side * 0.38, -0.02, 0);
         }
         if (earObj && earObj.c) {
           const eg = new THREE.Group(); placeMesh(eg, side * 0.42, -0.1, 0.02);
@@ -2195,6 +2441,110 @@
         }
       }
 
+      // 個別進階職業的強烈 3D 指標性外型升級（天使聖翼、五柄飛劍、四元素法球、火狐青龍、幽魂等）
+      const addAngelWings = (wingCol, trimEm, scale = 1.0) => {
+        [-1, 1].forEach(side => {
+          const wg = new THREE.Group();
+          placeMesh(wg, side * 0.22, 0.22, -0.28);
+          addBox(wg, 0.92 * scale, 0.22 * scale, 0.06, matStd(wingCol, 0.25, 0.2, trimEm, 0.45), side * 0.48 * scale, 0.22 * scale, 0, 0, -side * 0.18, side * 0.34);
+          addBox(wg, 0.74 * scale, 0.19 * scale, 0.05, matStd(wingCol, 0.25, 0.2, trimEm, 0.35), side * 0.40 * scale, 0.0, 0, 0, -side * 0.18, side * 0.12);
+          addBox(wg, 0.56 * scale, 0.16 * scale, 0.05, matStd(0xfef08a, 0.2, 0.5, 0xfacc15, 0.5), side * 0.30 * scale, -0.20 * scale, 0, 0, -side * 0.18, -side * 0.08);
+          torsoGroup.add(wg);
+          jobFxNodes.push({ obj: wg, type: side < 0 ? 'wingL' : 'wingR', speed: 2.2 });
+        });
+      };
+
+      if (jobId === 'light_paladin_3') {
+        addAngelWings(0xfef9c3, 0xfacc15, 1.08);
+        const halo2 = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.04, 6, 20), fxMat(0xfacc15, 0.9));
+        placeMesh(halo2, 0, 0.3, -0.36); torsoGroup.add(halo2);
+        jobFxNodes.push({ obj: halo2, type: 'spin', speed: 0.9 });
+      } else if (jobId === 'high_priest_3') {
+        addAngelWings(0xffffff, 0x6ee7b7, 1.18);
+        const sunRing = new THREE.Mesh(new THREE.TorusGeometry(0.74, 0.042, 6, 22), fxMat(0xfef08a, 0.95));
+        placeMesh(sunRing, 0, 0.28, -0.38); torsoGroup.add(sunRing);
+        jobFxNodes.push({ obj: sunRing, type: 'spin', speed: 0.85 });
+      } else if (jobId === 'cleric_2') {
+        addAngelWings(0xf8fafc, 0x34d399, 0.72);
+      } else if (jobId === 'immovable_3' || jobId === 'arhat_3') {
+        const dRing = new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.05, 6, 20), fxMat(0xf97316, 0.9));
+        placeMesh(dRing, 0, 0.26, -0.38); torsoGroup.add(dRing);
+        jobFxNodes.push({ obj: dRing, type: 'spin', speed: 1.5 });
+      } else if (jobId === 'sword_saint_3') {
+        // 背後扇形五柄發光青鋒飛劍
+        [-0.78, -0.38, 0, 0.38, 0.78].forEach((ang, idx) => {
+          const sw = new THREE.Group();
+          placeMesh(sw, Math.sin(ang) * 0.72, 0.42 + Math.cos(ang) * 0.22, -0.44, 0, 0, -ang * 0.85);
+          addBox(sw, 0.08, 0.82, 0.03, fxMat(idx % 2 === 0 ? 0x38bdf8 : 0x6ee7b7, 0.85), 0, 0.2, 0);
+          addBox(sw, 0.2, 0.05, 0.06, goldMat, 0, -0.18, 0);
+          torsoGroup.add(sw);
+          jobFxNodes.push({ obj: sw, type: 'bob', baseY: 0.42 + Math.cos(ang) * 0.22, speed: 3.0, phase: idx * 0.7 });
+        });
+      } else if (jobId === 'berserker_3') {
+        // 燃燒雙角
+        addCyl(headGroup, 0.02, 0.11, 0.44, 6, fxMat(0xef4444, 0.75), -0.3, 0.56, 0.06, 0.15, 0, 0.5);
+        addCyl(headGroup, 0.02, 0.11, 0.44, 6, fxMat(0xef4444, 0.75), 0.3, 0.56, 0.06, 0.15, 0, -0.5);
+      } else if (jobId === 'monk_2' || jobId === 'fist_monk_3' || jobId === 'arhat_3') {
+        // 胸前巨大黃金念珠
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI;
+          addSph(torsoGroup, 0.075, goldMat, Math.cos(a) * 0.3 - 0.0, 0.26 - Math.sin(a) * 0.36, 0.2);
+        }
+      } else if (jobId === 'archmage_3') {
+        // 火冰風雷四元素大法球
+        [0xef4444, 0x38bdf8, 0x22c55e, 0xfacc15].forEach((c, i) => {
+          const orb = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), fxMat(c, 0.95));
+          root.add(orb);
+          jobFxNodes.push({ obj: orb, type: 'orbit', radius: 0.96, baseY: hipY + 1.0, speed: 1.85, phase: (i / 4) * Math.PI * 2 });
+        });
+      } else if (jobId === 'bard_2' || jobId === 'royal_bard_3') {
+        // 3D 黃金豎琴
+        const harp = new THREE.Group();
+        addBox(harp, 0.08, 0.66, 0.06, goldMat, -0.2, 0.2, 0);
+        addBox(harp, 0.42, 0.08, 0.06, goldMat, 0, -0.1, 0);
+        addBox(harp, 0.44, 0.07, 0.05, goldMat, 0.02, 0.5, 0, 0, 0, -0.2);
+        [-0.08, 0.02, 0.12].forEach(sx => addCyl(harp, 0.008, 0.008, 0.56, 4, whiteMat, sx, 0.2, 0));
+        placeMesh(harp, -0.78, hipY + 0.9, 0.22);
+        root.add(harp);
+        jobFxNodes.push({ obj: harp, type: 'bob', baseY: hipY + 0.9, speed: 2.2, phase: 0 });
+      } else if (jobId === 'herb_immortal_3') {
+        // 環繞粉玉蓮瓣
+        for (let i = 0; i < 6; i++) {
+          const p = addSph(root, 0.16, fxMat(i % 2 ? 0xf472b6 : 0x34d399, 0.55), 0.85, hipY + 0.45, 0, 1.3, 0.35, 0.7);
+          jobFxNodes.push({ obj: p, type: 'orbit', radius: 0.86, baseY: hipY + 0.42, speed: 1.1, phase: (i / 6) * Math.PI * 2 });
+        }
+      } else if (jobId === 'beastmaster_2' || jobId === 'beast_emperor_3') {
+        // 萌系赤尾火狐靈寵
+        const fox = new THREE.Group();
+        addBox(fox, 0.28, 0.22, 0.32, matStd(0xf97316, 0.6), 0, 0, 0);
+        addCyl(fox, 0.01, 0.06, 0.16, 4, matStd(0xf97316), -0.08, 0.16, 0.08);
+        addCyl(fox, 0.01, 0.06, 0.16, 4, matStd(0xf97316), 0.08, 0.16, 0.08);
+        addSph(fox, 0.12, matStd(0xffffff), 0, 0.02, -0.22, 0.8, 0.8, 1.3);
+        placeMesh(fox, -0.95, hipY + 0.9, 0.15);
+        root.add(fox);
+        jobFxNodes.push({ obj: fox, type: 'bob', baseY: hipY + 0.9, speed: 3.1, phase: 0 });
+        if (jobId === 'beast_emperor_3') {
+          // 青玉小龍伴飛
+          const drg = new THREE.Group();
+          addBox(drg, 0.32, 0.24, 0.36, fxMat(0x10b981, 0.35), 0, 0, 0);
+          addCyl(drg, 0.01, 0.05, 0.22, 4, goldMat, -0.09, 0.2, 0.08);
+          addCyl(drg, 0.01, 0.05, 0.22, 4, goldMat, 0.09, 0.2, 0.08);
+          placeMesh(drg, 0.95, hipY + 1.15, 0.15);
+          root.add(drg);
+          jobFxNodes.push({ obj: drg, type: 'bob', baseY: hipY + 1.15, speed: 2.7, phase: 1.5 });
+        }
+      } else if (jobId === 'necromancer_2' || jobId === 'nether_mage_3' || jobId === 'soul_guide_3') {
+        const gc = jobId === 'nether_mage_3' ? 3 : 2;
+        for (let i = 0; i < gc; i++) {
+          const ghost = new THREE.Group();
+          addSph(ghost, 0.15, fxMat(i % 2 ? 0xa855f7 : 0x67e8f9, 0.8), 0, 0, 0);
+          addSph(ghost, 0.035, matStd(0x0f172a), -0.05, 0.02, 0.13);
+          addSph(ghost, 0.035, matStd(0x0f172a), 0.05, 0.02, 0.13);
+          root.add(ghost);
+          jobFxNodes.push({ obj: ghost, type: 'orbit', radius: 0.92, baseY: hipY + 1.15, speed: 1.4, phase: (i / gc) * Math.PI * 2 });
+        }
+      }
+
       // 防禦護盾罩與施法光球
       const shieldDome = new THREE.Mesh(
         new THREE.SphereGeometry(1.18, 16, 12),
@@ -2232,6 +2582,10 @@
           fx.obj.rotation.y = t * 1.9;
         } else if (fx.type === 'bob') {
           fx.obj.position.y = fx.baseY + Math.sin(t * (fx.speed || 2.8) + (fx.phase || 0)) * 0.05;
+        } else if (fx.type === 'wingL') {
+          fx.obj.rotation.y = 0.22 + Math.sin(t * (fx.speed || 2.2)) * 0.24;
+        } else if (fx.type === 'wingR') {
+          fx.obj.rotation.y = -0.22 - Math.sin(t * (fx.speed || 2.2)) * 0.24;
         }
       });
 
@@ -2539,10 +2893,164 @@
       return { init, rebuild, celebrate, resize };
     })();
 
-    window.addEventListener('resize', () => { Studio3D.resize(); Battle3D.resize(); Exam3D.resize(); });
+    // 職業殿紅框處：常駐 3D 互動預覽舞台
+    const JobPreview3D = (() => {
+      let renderer = null, scene = null, camera = null, hero = null, pedRing = null, sparkles = [];
+      let raf = null, yaw = 0.28, pitch = 0.08, dist = 4.55, targetY = 1.24, animT = 0;
+      let dragging = false, lastX = 0, lastY = 0, pauseSpinUntil = 0, autoSpin = true;
+      let curPose = 'idle', poseUntil = 0, curJobId = 'apprentice', lastW = 0, lastH = 0;
+
+      function showFallback(jobId) {
+        const fb = document.getElementById('job-preview-fallback');
+        const cv = document.getElementById('job-preview-canvas');
+        if (cv) cv.classList.add('hidden');
+        if (fb) {
+          fb.classList.remove('hidden');
+          fb.innerHTML = `<div class="w-40 h-40">${getJobPortraitSvg(jobId)}</div>`;
+        }
+      }
+
+      function init() {
+        const canvas = document.getElementById('job-preview-canvas');
+        if (!canvas) return;
+        if (typeof THREE === 'undefined') { showFallback(curJobId); return; }
+        if (renderer) {
+          resize();
+          if (!hero) setJob(curJobId);
+          return;
+        }
+        try {
+          renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          scene = new THREE.Scene();
+          camera = new THREE.PerspectiveCamera(40, 2, 0.1, 60);
+          scene.add(new THREE.HemisphereLight(0xfef9c3, 0x1e293b, 0.95));
+          const dl = new THREE.DirectionalLight(0xffffff, 0.95); dl.position.set(4, 7, 5); scene.add(dl);
+          const rim = new THREE.DirectionalLight(0x38bdf8, 0.55); rim.position.set(-4, 4, -5); scene.add(rim);
+
+          const ped = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.34, 0.16, 24), matStd(0x1f2937, 0.45, 0.5));
+          placeMesh(ped, 0, -0.08, 0); scene.add(ped);
+          pedRing = new THREE.Mesh(new THREE.TorusGeometry(1.22, 0.045, 8, 28), matStd(0x22c55e, 0.2, 0.6, 0x22c55e, 0.85));
+          placeMesh(pedRing, 0, 0.01, 0, Math.PI / 2, 0, 0); scene.add(pedRing);
+
+          sparkles = [];
+          for (let i = 0; i < 12; i++) {
+            const sp = addSph(scene, 0.045, matStd(0xfef08a, 0.1, 0.2, 0xfacc15, 0.9), (Math.random() - 0.5) * 2.4, Math.random() * 2.6, (Math.random() - 0.5) * 1.8);
+            sp.userData = { spd: 0.008 + Math.random() * 0.01 };
+            sparkles.push(sp);
+          }
+
+          const onDown = (x, y) => { dragging = true; lastX = x; lastY = y; pauseSpinUntil = Date.now() + 2600; };
+          const onMove = (x, y) => {
+            if (!dragging) return;
+            yaw += (x - lastX) * 0.014;
+            pitch = Math.max(-0.22, Math.min(0.55, pitch + (y - lastY) * 0.009));
+            lastX = x; lastY = y;
+            pauseSpinUntil = Date.now() + 2600;
+          };
+          const onUp = () => { dragging = false; };
+          canvas.addEventListener('mousedown', e => { e.stopPropagation(); onDown(e.clientX, e.clientY); });
+          window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+          window.addEventListener('mouseup', onUp);
+          canvas.addEventListener('touchstart', e => { e.stopPropagation(); if (e.touches[0]) onDown(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+          canvas.addEventListener('touchmove', e => { if (dragging && e.touches[0]) { e.preventDefault(); e.stopPropagation(); onMove(e.touches[0].clientX, e.touches[0].clientY); } }, { passive: false });
+          canvas.addEventListener('touchend', onUp);
+
+          resize();
+          setJob(curJobId);
+          const loop = () => {
+            raf = requestAnimationFrame(loop);
+            const modal = document.getElementById('modal-job');
+            if (!modal || modal.classList.contains('hidden')) return;
+            const cw = canvas.clientWidth || 0, ch = canvas.clientHeight || 0;
+            if (cw > 20 && ch > 20 && (cw !== lastW || ch !== lastH)) resize();
+            animT += 0.016;
+            if (autoSpin && !dragging && Date.now() > pauseSpinUntil) yaw += 0.0065;
+            if (hero) {
+              hero.userData.pose = Date.now() < poseUntil ? curPose : 'idle';
+              animateHeroRig(hero, animT);
+            }
+            sparkles.forEach(s => {
+              s.position.y += s.userData.spd;
+              if (s.position.y > 2.8) s.position.y = 0.1;
+            });
+            camera.position.set(Math.sin(yaw) * Math.cos(pitch) * dist, targetY + Math.sin(pitch) * dist, Math.cos(yaw) * Math.cos(pitch) * dist);
+            camera.lookAt(0, targetY, 0);
+            renderer.render(scene, camera);
+          };
+          loop();
+        } catch (e) {
+          console.warn('JobPreview3D fallback:', e);
+          showFallback(curJobId);
+        }
+      }
+
+      function setJob(jobId) {
+        curJobId = JOBS[jobId] ? jobId : 'apprentice';
+        const j = JOBS[curJobId];
+        const br = JOB_BRANCHES[j.branch] || JOB_BRANCHES.apprentice;
+        const badge = document.getElementById('job-preview-badge');
+        if (badge) badge.textContent = `${br.icon} ${j.name}`;
+        if (!scene) {
+          const fb = document.getElementById('job-preview-fallback');
+          if (fb && !fb.classList.contains('hidden')) fb.innerHTML = `<div class="w-40 h-40">${getJobPortraitSvg(curJobId)}</div>`;
+          return;
+        }
+        if (hero) scene.remove(hero);
+        const eq = getJobPreviewEquip(curJobId);
+        const look = getJobPreviewLook(userData && userData.avatar, curJobId);
+        hero = buildVoxelHero(look, {
+          jobBranch: j.branch, jobTier: j.tier, jobId: j.id,
+          weapon: eq.weapon, shield: eq.shield
+        });
+        scene.add(hero);
+        if (pedRing && pedRing.material) {
+          pedRing.material.color.setHex(br.hex);
+          pedRing.material.emissive.setHex(br.hex);
+        }
+      }
+
+      function setCam(mode) {
+        pauseSpinUntil = Date.now() + 2600;
+        if (mode === 'front') { dist = 3.2; targetY = 1.32; yaw = 0.14; pitch = 0.05; }
+        else if (mode === 'back') { dist = 4.65; targetY = 1.24; yaw = Math.PI - 0.18; pitch = 0.1; }
+        else { dist = 4.55; targetY = 1.24; yaw = 0.28; pitch = 0.08; }
+      }
+
+      function setPose(p) {
+        curPose = p;
+        poseUntil = p === 'idle' ? 0 : (Date.now() + 2800);
+        if (p !== 'idle') AudioEngine.playSfx(p === 'attack' ? 'sword_slash' : (p === 'magic' ? 'fire_blast' : 'shield_clang'));
+      }
+
+      function toggleAutoSpin() {
+        autoSpin = !autoSpin;
+        pauseSpinUntil = 0;
+        const btn = document.getElementById('job-preview-autospin');
+        if (btn) {
+          btn.textContent = autoSpin ? '🔄 自動轉' : '⏸ 已鎖定';
+          btn.className = `touch-btn px-2 py-0.5 rounded-lg border border-stone-950 text-[10px] font-black ${autoSpin ? 'bg-amber-400/95 text-stone-950' : 'bg-stone-700 text-stone-200'}`;
+        }
+      }
+
+      function resize() {
+        const canvas = document.getElementById('job-preview-canvas');
+        if (!renderer || !camera || !canvas) return;
+        const w = Math.max(120, canvas.clientWidth || (canvas.parentElement && canvas.parentElement.clientWidth) || 320);
+        const h = Math.max(120, canvas.clientHeight || (canvas.parentElement && canvas.parentElement.clientHeight) || 220);
+        lastW = w; lastH = h;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      }
+
+      return { init, setJob, setCam, setPose, toggleAutoSpin, resize };
+    })();
+
+    window.addEventListener('resize', () => { Studio3D.resize(); Battle3D.resize(); Exam3D.resize(); JobPreview3D.resize(); });
 
     // -------------------------------------------------------------------
-    // 12. 畫面切換、登入、題庫選擇、輿圖與當地地圖
+    // 12. 畫面切換、登入、頂部欄、題庫選擇與九州總輿圖渲染
     // -------------------------------------------------------------------
     function hideAllScreens() {
       ['screen-login','screen-map','screen-local-map','screen-studio','screen-battle','screen-exam'].forEach(id => {
@@ -2551,149 +3059,252 @@
       });
     }
 
+    function renderAvatarDataUrl(av) {
+      try {
+        const c = document.createElement('canvas');
+        c.width = 96; c.height = 96;
+        const ctx = c.getContext('2d');
+        const tmp = document.createElement('canvas');
+        tmp.width = 256; tmp.height = 256;
+        drawAnimeFaceOnContext(tmp.getContext('2d'), av || {});
+        ctx.fillStyle = (av && av.hairCol) || '#1f2937';
+        ctx.fillRect(0, 0, 96, 96);
+        ctx.drawImage(tmp, 0, 0, 256, 256, 10, 14, 76, 72);
+        ctx.fillStyle = (av && av.hairCol) || '#1f2937';
+        ctx.fillRect(8, 6, 80, 18);
+        return c.toDataURL();
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function updateAvatarBox(elId, data, fallbackName) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const url = data && data.avatar ? renderAvatarDataUrl(data.avatar) : '';
+      if (url) {
+        el.innerHTML = `<img src="${url}" alt="${escapeHtml(fallbackName)}" class="w-full h-full object-cover" />`;
+      } else {
+        el.textContent = fallbackName;
+      }
+    }
+
     function updateLoginUI() {
-      ['Chun', 'Yuyu'].forEach(n => {
-        const u = loadUser(n);
-        const j = getJobInfo(u.jobId);
-        const jb = document.getElementById(`login-job-${n}`);
-        if (jb) jb.textContent = `${JOB_BRANCHES[j.branch].icon} ${j.name} ${u.jobExp}/${getNextThreshold(u.jobExp)}`;
-        const st = document.getElementById(`login-stat-${n}`);
-        if (st) st.textContent = `🪙 ${u.coins}｜🌿 ${u.herbs}｜⚔️ ${u.wins}勝｜預設 ${n === 'Chun' ? 'WW9 U3+U4' : 'HWG5 U3+U4'}`;
+      ['Chun', 'Yuyu'].forEach(name => {
+        const d = loadUser(name);
+        const j = getJobInfo(d.jobId);
+        const br = JOB_BRANCHES[j.branch] || JOB_BRANCHES.apprentice;
+        updateAvatarBox(`login-avatar-${name}`, d, name);
+        const jb = document.getElementById(`login-job-${name}`);
+        if (jb) jb.textContent = `${br.icon} ${j.name} ${d.jobExp}/${getNextThreshold(d.jobExp)}`;
+        const st = document.getElementById(`login-stat-${name}`);
+        if (st) st.textContent = `🪙 ${d.coins}｜🌿 ${d.herbs}｜⚔️ ${d.wins}勝｜預設 ${name === 'Chun' ? 'WW9' : 'HWG5'} U3+U4`;
       });
     }
 
     function updateTopbar() {
       if (!currentUser || !userData) return;
       const j = getJobInfo(userData.jobId);
-      const br = JOB_BRANCHES[j.branch];
-      document.getElementById('top-name').textContent = currentUser;
-      document.getElementById('top-avatar').textContent = currentUser;
-      document.getElementById('top-job-badge').textContent = `${br.icon} ${j.name}`;
-      document.getElementById('top-job-exp').textContent = `歷練 ${userData.jobExp}/${getNextThreshold(userData.jobExp)}`;
-      document.getElementById('top-coins').textContent = userData.coins;
-      document.getElementById('top-herbs').textContent = userData.herbs;
-      document.getElementById('top-wins').textContent = userData.wins;
-      document.getElementById('top-pets').textContent = (userData.pets || []).length;
-      const bossName = FOUR_PERILS[(coopBossState.level - 1) % FOUR_PERILS.length];
-      document.getElementById('coop-boss-lvl').textContent = `Lv.${coopBossState.level} ${bossName}`;
-      const pct = Math.max(0, Math.min(100, (coopBossState.hp / Math.max(1, coopBossState.maxHp)) * 100));
-      document.getElementById('coop-hp-bar').style.width = `${pct}%`;
-      document.getElementById('coop-dmg-text').textContent = `HP ${coopBossState.hp.toFixed(1)}/${coopBossState.maxHp}｜Chun 輸出 ${coopBossState.dmgChun || 0}｜Yuyu 輸出 ${coopBossState.dmgYuyu || 0}`;
+      const br = JOB_BRANCHES[j.branch] || JOB_BRANCHES.apprentice;
+      updateAvatarBox('top-avatar', userData, currentUser);
+      const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+      setText('top-name', currentUser);
+      setText('top-job-badge', `${br.icon} ${j.name}`);
+      setText('top-job-exp', `歷練 ${userData.jobExp}/${getNextThreshold(userData.jobExp)}`);
+      setText('top-coins', userData.coins);
+      setText('top-herbs', userData.herbs);
+      setText('top-wins', userData.wins);
+      setText('top-pets', (userData.pets || []).length);
+
+      // 同步更新地圖上「上古四凶」協力血條與在線狀態
+      const lvl = Number(coopBossState.level || 1);
+      const maxHp = Math.max(1, Number(coopBossState.maxHp || 40));
+      const curHp = Math.max(0, Number(coopBossState.hp ?? maxHp));
+      setText('coop-boss-lvl', `Lv.${lvl} ${FOUR_PERILS[(lvl - 1) % FOUR_PERILS.length]}`);
+      const bar = document.getElementById('coop-hp-bar');
+      if (bar) bar.style.width = `${Math.max(0, Math.min(100, (curHp / maxHp) * 100))}%`;
+      setText('coop-dmg-text', `HP ${curHp.toFixed(1)}/${maxHp}｜Chun 輸出 ${Number(coopBossState.dmgChun || 0).toFixed(1)}｜Yuyu 輸出 ${Number(coopBossState.dmgYuyu || 0).toFixed(1)}`);
       const ob = document.getElementById('coop-online-badge');
-      if (ob) ob.textContent = isPartnerOnline() ? `🟢 夥伴 ${getPartnerName()} 在線（自動雙人同台 3D）` : '🤝 兩人上線即自動同台 3D';
+      if (ob) {
+        const online = isPartnerOnline();
+        ob.textContent = online ? `🟢 ${getPartnerName()} 也在線！進場自動雙人 3D 同台` : '🤝 兩人上線即自動同台 3D';
+      }
     }
 
     function selectPlayer(name) {
-      AudioEngine.ensure(); AudioEngine.playSfx('click');
-      currentUser = name;
-      userData = loadUser(name);
-      // 依角色鎖定預設題庫：Chun → WW9 U3+U4、Yuyu → HWG5 U3+U4
-      selectedBook = name === 'Chun' ? 'ww9' : 'hwg5';
+      AudioEngine.ensure();
+      currentUser = name === 'Yuyu' ? 'Yuyu' : 'Chun';
+      userData = loadUser(currentUser);
+      // 專屬預設題庫：Chun → WW9 U3+U4，Yuyu → HWG5 U3+U4
+      selectedBook = currentUser === 'Yuyu' ? 'hwg5' : 'ww9';
       selectedUnit = 'u3u4';
+      const topbar = document.getElementById('game-topbar');
+      if (topbar) topbar.classList.remove('hidden');
       syncBookSelectors();
-      document.getElementById('game-topbar').classList.remove('hidden');
       updateTopbar();
-      goHomeMap();
+      if (!userData.hasCustomized) openStudioScreen(false);
+      else goHomeMap();
       AudioEngine.playScene('adv');
-      showToast(`👋 歡迎 ${name}！（已自動載入 ${name === 'Chun' ? 'WW9 U3+U4' : 'HWG5 U3+U4'}）`);
-    }
-
-    function selectUserDefaultBank() {
-      if (!currentUser) return;
-      selectedBook = currentUser === 'Chun' ? 'ww9' : 'hwg5';
-      selectedUnit = 'u3u4';
-      syncBookSelectors();
-      showToast(`⭐ 已切回 ${currentUser} 預設：${selectedBook === 'ww9' ? 'WonderWorld 9' : 'Here We Go 5'} U3+U4`);
+      showToast(`👋 歡迎回來，${currentUser}！已載入預設 ${DATABASE_MAP[selectedBook].title} U3+U4`);
     }
 
     function logoutToLogin() {
+      clearInterval(_heartbeatTimer);
       battleState.active = false;
       currentUser = null;
-      document.getElementById('game-topbar').classList.add('hidden');
+      userData = null;
       hideAllScreens();
-      document.getElementById('screen-login').classList.remove('hidden');
+      const topbar = document.getElementById('game-topbar');
+      if (topbar) topbar.classList.add('hidden');
+      const login = document.getElementById('screen-login');
+      if (login) login.classList.remove('hidden');
       updateLoginUI();
     }
 
-    function syncBookSelectors() {
-      const sb = document.getElementById('sel-book');
-      const ssb = document.getElementById('stages-sel-book');
-      const optsHtml = ALL_BOOK_KEYS.map(k => `<option value="${k}" ${k === selectedBook ? 'selected' : ''}>${DATABASE_MAP[k].title}</option>`).join('');
-      if (sb) sb.innerHTML = optsHtml;
-      if (ssb) ssb.innerHTML = optsHtml;
-
-      const bk = DATABASE_MAP[selectedBook] || DATABASE_MAP.ww9;
-      const uKeys = Object.keys(bk.units);
-      let uHtml = `<option value="all" ${selectedUnit === 'all' ? 'selected' : ''}>📚 全部單元</option>`;
-      if (bk.units.u3 && bk.units.u4) uHtml += `<option value="u3u4" ${selectedUnit === 'u3u4' ? 'selected' : ''}>⭐ U3 + U4 雙單元混合</option>`;
-      uHtml += uKeys.map(u => `<option value="${u}" ${u === selectedUnit ? 'selected' : ''}>${bk.units[u].name}</option>`).join('');
-      const su = document.getElementById('sel-unit');
-      const ssu = document.getElementById('stages-sel-unit');
-      if (su) su.innerHTML = uHtml;
-      if (ssu) ssu.innerHTML = uHtml;
-
-      const pool = getActivePool();
-      const pill = document.getElementById('book-summary-pill');
-      if (pill) pill.textContent = `${bk.title}｜${pool.words.length} 字・${pool.sents.length} 句`;
+    function goHomeMap() {
+      clearInterval(_heartbeatTimer);
+      battleState.active = false;
+      hideAllScreens();
+      const topbar = document.getElementById('game-topbar');
+      if (topbar) topbar.classList.remove('hidden');
+      const mapEl = document.getElementById('screen-map');
+      if (mapEl) mapEl.classList.remove('hidden');
+      syncBookSelectors();
+      updateTopbar();
+      renderChinaMap();
+      AudioEngine.playScene('adv');
     }
 
     function getActivePool() {
-      const bk = DATABASE_MAP[selectedBook] || DATABASE_MAP.ww9;
-      let units = [];
-      if (selectedUnit === 'all') units = Object.values(bk.units);
-      else if (selectedUnit === 'u3u4') units = [bk.units.u3, bk.units.u4].filter(Boolean);
-      else units = [bk.units[selectedUnit] || Object.values(bk.units)[0]];
-      const words = [], sents = [];
-      units.forEach(u => { (u.words || []).forEach(w => words.push(w)); (u.sents || []).forEach(s => sents.push(s)); });
+      const book = DATABASE_MAP[selectedBook] || DATABASE_MAP.ww9;
+      const units = book.units || {};
+      let words = [], sents = [];
+      const pushUnit = (u) => {
+        if (!u) return;
+        if (Array.isArray(u.words)) words = words.concat(u.words);
+        if (Array.isArray(u.sents)) sents = sents.concat(u.sents);
+      };
+      if (selectedUnit === 'u3u4') {
+        pushUnit(units.u3);
+        pushUnit(units.u4);
+      } else if (selectedUnit === 'all') {
+        Object.values(units).forEach(pushUnit);
+      } else {
+        pushUnit(units[selectedUnit]);
+      }
+      if (!words.length) Object.values(units).forEach(pushUnit);
       return { words, sents };
     }
 
-    function onBookChange(k) { selectedBook = DATABASE_MAP[k] ? k : 'ww9'; selectedUnit = DATABASE_MAP[selectedBook].units.u3 && DATABASE_MAP[selectedBook].units.u4 ? 'u3u4' : 'all'; syncBookSelectors(); }
-    function onUnitChange(u) { selectedUnit = u; syncBookSelectors(); }
-    function onStagesBookChange(k) { onBookChange(k); }
+    function syncBookSelectors() {
+      if (!DATABASE_MAP[selectedBook]) selectedBook = currentUser === 'Yuyu' ? 'hwg5' : 'ww9';
+      const book = DATABASE_MAP[selectedBook];
+      const units = book.units || {};
+      const unitKeys = Object.keys(units);
+      if (selectedUnit === 'u3u4' && !(units.u3 && units.u4)) selectedUnit = 'all';
+      else if (selectedUnit !== 'u3u4' && selectedUnit !== 'all' && !units[selectedUnit]) selectedUnit = (units.u3 && units.u4) ? 'u3u4' : 'all';
+
+      const bookOpts = ALL_BOOK_KEYS.map(k => `<option value="${k}" ${k === selectedBook ? 'selected' : ''}>${escapeHtml(DATABASE_MAP[k].title)}</option>`).join('');
+      const unitOpts = [
+        ...(units.u3 && units.u4 ? [`<option value="u3u4" ${selectedUnit === 'u3u4' ? 'selected' : ''}>⭐ U3 + U4 雙單元混合</option>`] : []),
+        `<option value="all" ${selectedUnit === 'all' ? 'selected' : ''}>📚 整冊全部單元</option>`,
+        ...unitKeys.map(k => `<option value="${k}" ${selectedUnit === k ? 'selected' : ''}>${escapeHtml(units[k].name)}</option>`)
+      ].join('');
+
+      ['sel-book', 'stages-sel-book'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.innerHTML = bookOpts; el.value = selectedBook; }
+      });
+      ['sel-unit', 'stages-sel-unit'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.innerHTML = unitOpts; el.value = selectedUnit; }
+      });
+
+      const pool = getActivePool();
+      const uLabel = selectedUnit === 'u3u4' ? 'U3+U4' : (selectedUnit === 'all' ? '全冊' : ((units[selectedUnit] && units[selectedUnit].name.split(' ')[0]) || selectedUnit));
+      const pill = document.getElementById('book-summary-pill');
+      if (pill) pill.textContent = `${book.title}｜${uLabel}（${pool.words.length} 字・${pool.sents.length} 句）`;
+      if (battleState.active) {
+        const qb = document.getElementById('battle-q-badge');
+        if (qb) qb.textContent = `${book.title}｜${uLabel}`;
+      }
+    }
+
+    function onBookChange(b) {
+      if (!DATABASE_MAP[b]) return;
+      selectedBook = b;
+      const units = DATABASE_MAP[b].units || {};
+      selectedUnit = (units.u3 && units.u4) ? 'u3u4' : 'all';
+      syncBookSelectors();
+      if (battleState.active) nextBattleQuestion();
+    }
+    function onUnitChange(u) {
+      selectedUnit = u || 'all';
+      syncBookSelectors();
+      if (battleState.active) nextBattleQuestion();
+    }
+    function onStagesBookChange(b) { onBookChange(b); }
     function onStagesUnitChange(u) { onUnitChange(u); }
+    function selectUserDefaultBank() {
+      selectedBook = currentUser === 'Yuyu' ? 'hwg5' : 'ww9';
+      selectedUnit = 'u3u4';
+      syncBookSelectors();
+      showToast(`⭐ 已切回預設進度：${DATABASE_MAP[selectedBook].title} U3 + U4`);
+    }
 
     function openChooseBookModal() {
-      document.getElementById('choose-book-grid-a').innerHTML = BOOK_ORDER_A.map(k => `<button type="button" onclick="selectBookFromModal('${k}')" class="touch-btn py-3 px-4 rounded-2xl bg-amber-400 hover:bg-amber-300 border-2 border-stone-950 font-black text-stone-950 text-sm">📖 ${DATABASE_MAP[k].title}</button>`).join('');
-      document.getElementById('choose-book-grid-b').innerHTML = BOOK_ORDER_B.map(k => `<button type="button" onclick="selectBookFromModal('${k}')" class="touch-btn py-3 px-4 rounded-2xl bg-amber-400 hover:bg-amber-300 border-2 border-stone-950 font-black text-stone-950 text-sm">📘 ${DATABASE_MAP[k].title}</button>`).join('');
-      document.getElementById('modal-choose-book').classList.remove('hidden');
+      const renderBtn = k => `<button type="button" onclick="selectBookFromModal('${k}')" class="touch-btn py-2.5 px-2 rounded-2xl border-2 text-xs font-black ${k === selectedBook ? 'bg-emerald-400 border-stone-950 text-stone-950 scale-[1.03]' : 'bg-amber-400 border-stone-950 text-stone-950'}">📖 ${escapeHtml(DATABASE_MAP[k].title)}</button>`;
+      const ga = document.getElementById('cb-grid-a');
+      const gb = document.getElementById('cb-grid-b');
+      if (ga) ga.innerHTML = BOOK_ORDER_A.map(renderBtn).join('');
+      if (gb) gb.innerHTML = BOOK_ORDER_B.map(renderBtn).join('');
+      const modal = document.getElementById('modal-choose-book');
+      if (modal) modal.classList.remove('hidden');
     }
     function closeChooseBookModal() { closeModal('modal-choose-book'); }
-    function selectBookFromModal(k) { onBookChange(k); closeChooseBookModal(); showToast(`📚 已切換至 ${DATABASE_MAP[k].title}`); }
-
-    function goHomeMap() {
-      battleState.active = false;
-      hideAllScreens();
-      document.getElementById('screen-map').classList.remove('hidden');
-      renderChinaMap();
-      updateTopbar();
-      AudioEngine.playScene('adv');
+    function selectBookFromModal(b) {
+      onBookChange(b);
+      closeChooseBookModal();
+      showToast(`📚 已切換至 ${DATABASE_MAP[selectedBook].title}`);
     }
 
     function renderChinaMap() {
       const svg = document.getElementById('china-map-svg');
-      if (!svg) return;
-      const land = `<path d="M90,145 Q175,65 320,82 Q480,62 630,45 Q730,70 700,155 Q665,245 580,315 Q510,375 410,348 Q305,368 235,310 Q145,255 90,145 Z" fill="#86efac" stroke="#14532d" stroke-width="6" />`;
-      const river = `<path d="M185,205 Q325,215 415,248 T640,250" fill="none" stroke="#38bdf8" stroke-width="10" stroke-linecap="round" opacity="0.85" />`;
-      const nodes = HERB_REGIONS.map(r => {
-        const sel = r.id === selectedRegionId;
-        return `<g onclick="selectMapRegion('${r.id}')" style="cursor:pointer;">
-          <circle cx="${r.x}" cy="${r.y}" r="${sel ? 30 : 23}" fill="${r.color}" stroke="${sel ? '#fef08a' : '#1c1917'}" stroke-width="${sel ? 6 : 4}" />
-          <text x="${r.x}" y="${r.y + 5}" text-anchor="middle" font-size="13" font-weight="900" fill="#1c1917">${r.name.slice(0, 2)}</text>
-          <text x="${r.x}" y="${r.y + 42}" text-anchor="middle" font-size="12" font-weight="900" fill="#0f172a">${r.name}</text>
-        </g>`;
-      }).join('');
-      svg.innerHTML = `<circle cx="90" cy="70" r="32" fill="#fde047" />${land}${river}${nodes}`;
+      const r = HERB_REGIONS.find(x => x.id === selectedRegionId) || HERB_REGIONS[0];
+      if (svg) {
+        const nodes = HERB_REGIONS.map(reg => {
+          const sel = reg.id === r.id;
+          return `<g class="landmark-node" onclick="selectMapRegion('${reg.id}')">
+            ${sel ? `<circle cx="${reg.x}" cy="${reg.y}" r="36" fill="#fef08a" opacity="0.55" />` : ''}
+            <circle cx="${reg.x}" cy="${reg.y}" r="${sel ? 28 : 23}" fill="${reg.color}" stroke="${sel ? '#fef08a' : '#0f172a'}" stroke-width="${sel ? 4 : 3}" />
+            <text x="${reg.x}" y="${reg.y + 7}" text-anchor="middle" font-size="20">${reg.icon}</text>
+            <rect x="${reg.x - 36}" y="${reg.y + 26}" width="72" height="19" rx="7" fill="${sel ? '#fbbf24' : '#1c1917'}" stroke="#0f172a" stroke-width="1.5" opacity="0.95" />
+            <text x="${reg.x}" y="${reg.y + 39}" text-anchor="middle" font-size="10.5" font-weight="900" fill="${sel ? '#1c1917' : '#fef3c7'}">${reg.name}</text>
+          </g>`;
+        }).join('');
+        svg.innerHTML = `
+          <rect width="800" height="410" fill="#7dd3fc" />
+          <ellipse cx="140" cy="60" rx="56" ry="18" fill="#ffffff" opacity="0.82" />
+          <ellipse cx="640" cy="52" rx="68" ry="20" fill="#ffffff" opacity="0.8" />
+          <path d="M110,160 C130,90 280,75 390,95 C470,110 530,55 620,60 C705,65 735,125 690,175 C650,210 660,265 595,305 C530,350 475,375 395,360 C310,348 250,365 205,310 C150,260 90,220 110,160 Z" fill="#86efac" stroke="#14532d" stroke-width="6" />
+          <path d="M180,150 Q310,180 465,175 Q560,210 635,115" fill="none" stroke="#f59e0b" stroke-width="5" stroke-dasharray="10,8" opacity="0.85" />
+          <path d="M265,245 Q380,235 470,260 T625,242" fill="none" stroke="#0ea5e9" stroke-width="7" stroke-linecap="round" opacity="0.8" />
+          <text x="40" y="382" font-size="12" font-weight="900" fill="#0f172a">🧭 點擊任一區域查看當地特色，再按「進入當地地圖」探索！</text>
+          ${nodes}
+        `;
+      }
 
       const qb = document.getElementById('map-quick-btns');
-      if (qb) qb.innerHTML = HERB_REGIONS.map(r => `<button type="button" onclick="selectMapRegion('${r.id}')" class="touch-btn px-2.5 py-1 rounded-xl text-[11px] font-black border-2 border-stone-950 ${r.id === selectedRegionId ? 'bg-amber-400 text-stone-950' : 'bg-stone-800 text-stone-100'}">${r.icon} ${r.name}</button>`).join('');
-
-      const cur = HERB_REGIONS.find(r => r.id === selectedRegionId) || HERB_REGIONS[0];
-      document.getElementById('reg-card-title').textContent = `${cur.icon} ${cur.name}`;
-      document.getElementById('reg-card-herb').textContent = `特產：${cur.herb}`;
-      document.getElementById('reg-card-desc').textContent = cur.terrain;
-      document.getElementById('reg-card-boss').textContent = `👹 駐守首領：${cur.boss}`;
+      if (qb) {
+        qb.innerHTML = HERB_REGIONS.map(reg => `<button type="button" onclick="selectMapRegion('${reg.id}')" class="touch-btn px-2.5 py-1 rounded-xl border-2 text-xs font-black ${reg.id === r.id ? 'bg-amber-400 border-stone-950 text-stone-950' : 'bg-stone-800 border-stone-600 text-stone-100'}">${reg.icon} ${reg.name}</button>`).join('');
+      }
+      const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+      setText('reg-card-title', `${r.icon} ${r.name}`);
+      setText('reg-card-herb', `特產：${r.herb}`);
+      setText('reg-card-desc', `${r.terrain}｜${r.lore}`);
+      setText('reg-card-boss', `👹 鎮守首領：${r.boss}`);
     }
+
     function selectMapRegion(id) { selectedRegionId = id; renderChinaMap(); AudioEngine.playSfx('click'); }
 
     function openRegionLocalMap(id) {
@@ -3180,7 +3791,7 @@
 
     function applyJobVisualTheme(jobId, notify = true) {
       const target = JOBS[jobId || userData.jobId] || JOBS.apprentice;
-      const theme = JOB_VISUAL_THEMES[target.branch] || JOB_VISUAL_THEMES.apprentice;
+      const theme = getJobVisualTheme(target.id);
       userData.avatar = {
         ...userData.avatar,
         outfit: theme.outfit, headwear: theme.headwear, basket: theme.basket, shoes: theme.shoes, necklace: theme.necklace
@@ -3198,32 +3809,114 @@
       if (studioDraft) studioDraft = JSON.parse(JSON.stringify(userData.avatar));
       saveUser(currentUser, userData, true);
       Studio3D.rebuild();
+      JobPreview3D.setJob(selectedJobTreeNode || target.id);
       if (battleState.active) Battle3D.rebuildScene();
       if (!document.getElementById('screen-exam').classList.contains('hidden')) Exam3D.rebuild();
       if (notify) showToast(`✨ 已套用「${target.name}」特色外型與 3D 職業裝備！`);
     }
 
-    function setJobTreeFilter(b) { jobTreeBranchFilter = b; renderJobModal('tree'); }
-    function selectJobTreeNode(id) { selectedJobTreeNode = id; renderJobModal('tree'); }
+    function updateJobPreviewCard() {
+      if (!userData) return;
+      const curJob = getJobInfo(userData.jobId);
+      const selJob = JOBS[selectedJobTreeNode] || curJob;
+      const selBr = JOB_BRANCHES[selJob.branch] || JOB_BRANCHES.apprentice;
+      const selTheme = getJobVisualTheme(selJob.id);
+      const isDirect = selJob.parent === curJob.id;
+      const canProm = isDirect && userData.jobExp >= selJob.req;
+
+      const infoEl = document.getElementById('job-selected-info');
+      if (infoEl) {
+        infoEl.innerHTML = `
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-base font-black text-amber-200">${selBr.icon} ${selJob.name}</span>
+              <span class="px-2 py-0.5 rounded-full bg-stone-800 border border-stone-600 text-[10px] font-black text-sky-200">第 ${selJob.tier} 層｜需 ${selJob.req} 歷練</span>
+              ${selJob.id === curJob.id ? '<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-[10px] font-black text-white">目前職業</span>' : ''}
+            </div>
+            <div class="text-stone-100 leading-relaxed">${selJob.desc}</div>
+            <div class="text-[11px] text-fuchsia-200 font-bold leading-relaxed">✨ 3D 職業特色外型：${selTheme.desc}</div>
+          </div>
+          <div class="flex items-center gap-2 pt-1">
+            <div class="w-12 h-12 shrink-0 rounded-xl overflow-hidden border-2 border-amber-300/80">${getJobPortraitSvg(selJob)}</div>
+            <div class="text-[11px] text-amber-100/90 leading-snug">
+              <div>目前歷練：<b>${userData.jobExp} / ${getNextThreshold(userData.jobExp)}</b></div>
+              <div class="text-sky-200">點擊下方樹狀圖任一職業，右側 3D 舞台即時變身！</div>
+            </div>
+          </div>
+        `;
+      }
+
+      const actEl = document.getElementById('job-selected-action');
+      if (actEl) {
+        if (canProm) {
+          actEl.innerHTML = `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <label class="flex items-center gap-1.5 text-[11px] text-amber-100 font-bold"><input type="checkbox" ${jobAutoApplyLook ? 'checked' : ''} onchange="jobAutoApplyLook=this.checked" /> 轉職時同步套用此職業 3D 特色外型與基礎武防</label>
+            <button type="button" onclick="promoteToJob('${selJob.id}')" class="touch-btn py-2 px-4 rounded-xl bg-emerald-400 border-2 border-stone-950 text-stone-950 font-black">⬆️ 立即轉職為 ${selJob.name}</button>
+          </div>`;
+        } else if (selJob.id === curJob.id) {
+          actEl.innerHTML = `<button type="button" onclick="applyJobVisualTheme('${selJob.id}', true)" class="touch-btn w-full py-2 px-4 rounded-xl bg-fuchsia-600 border-2 border-stone-950 text-white font-black">🎨 套用「${selJob.name}」3D 特色外觀</button>`;
+        } else {
+          actEl.innerHTML = `<div class="w-full text-center py-2 px-3 rounded-xl bg-stone-900 border border-stone-700 text-[11px] text-stone-300 font-bold">${isDirect ? `尚缺 ${Math.max(0, selJob.req - userData.jobExp)} 歷練點即可晉升「${selJob.name}」` : `需先晉升「${selJob.parent && JOBS[selJob.parent] ? JOBS[selJob.parent].name : '學徒'}」`}</div>`;
+        }
+      }
+      JobPreview3D.setJob(selJob.id);
+    }
+
+    function setJobTreeFilter(b) {
+      jobTreeBranchFilter = b;
+      jobTreeShowAll = false;
+      if (b !== 'all') {
+        const curSel = JOBS[selectedJobTreeNode];
+        if (!curSel || curSel.branch !== b) selectedJobTreeNode = `${b}_1`;
+      } else {
+        selectedJobTreeNode = (userData && userData.jobId) || 'apprentice';
+      }
+      renderJobModal('tree');
+    }
+    function toggleJobTreeShowAll() {
+      jobTreeBranchFilter = 'all';
+      jobTreeShowAll = !jobTreeShowAll;
+      renderJobModal('tree');
+    }
+    function selectJobTreeNode(id) {
+      const target = JOBS[id];
+      if (!target) return;
+      selectedJobTreeNode = id;
+      // 總覽模式下點擊第 1 層職業，立刻展開該路線的第 2 層與第 3 層！
+      if (jobTreeBranchFilter === 'all' && !jobTreeShowAll && target.tier === 1) {
+        jobTreeBranchFilter = target.branch;
+      }
+      AudioEngine.playSfx('click');
+      updateJobPreviewCard();
+      if (currentJobModalTab === 'tree') {
+        const body = document.getElementById('job-modal-body');
+        if (body) body.innerHTML = buildJobTreeHtml();
+      }
+    }
+    function previewJobIn3D(id) {
+      if (!JOBS[id]) return;
+      selectedJobTreeNode = id;
+      AudioEngine.playSfx('click');
+      updateJobPreviewCard();
+    }
 
     function buildJobTreeHtml() {
       const curJob = getJobInfo(userData.jobId);
       const lineage = getJobLineageSet(curJob.id);
       const filter = jobTreeBranchFilter || 'all';
-      const selJob = JOBS[selectedJobTreeNode] || curJob;
-      const selBr = JOB_BRANCHES[selJob.branch] || JOB_BRANCHES.apprentice;
-      const selTheme = JOB_VISUAL_THEMES[selJob.branch] || JOB_VISUAL_THEMES.apprentice;
-      const isDirect = selJob.parent === curJob.id;
-      const canProm = isDirect && userData.jobExp >= selJob.req;
+      const overviewOnly = filter === 'all' && !jobTreeShowAll;
 
       const rootId = filter === 'all' ? 'apprentice' : `${filter}_1`;
-      const ROW_STEP = 54, TOP_PAD = 36, NODE_W = 166, NODE_H = 40;
-      const COL_X = filter === 'all' ? [16, 224, 464, 730] : [16, 16, 268, 536];
-      const svgW = filter === 'all' ? 920 : 728;
+      const ROW_STEP = overviewOnly ? 68 : (filter === 'all' ? 60 : 68);
+      const TOP_PAD = 42;
+      const NODE_W = overviewOnly ? 218 : 204;
+      const NODE_H = overviewOnly ? 54 : (filter === 'all' ? 48 : 52);
+      const COL_X = overviewOnly ? [20, 296] : (filter === 'all' ? [16, 248, 496, 744] : [16, 16, 268, 520]);
+      const svgW = overviewOnly ? 536 : (filter === 'all' ? 968 : 744);
       let leaf = 0; const nodePos = {}; const edges = [];
       const getKids = id => Object.values(JOBS).filter(j => j.parent === id);
       const layout = (job) => {
-        const kids = getKids(job.id);
+        const kids = (overviewOnly && job.tier >= 1) ? [] : getKids(job.id);
         let y;
         if (!kids.length) { y = TOP_PAD + leaf * ROW_STEP; leaf += 1; }
         else { const ys = kids.map(layout); y = (ys[0] + ys[ys.length - 1]) / 2; kids.forEach(k => edges.push({ from: job.id, to: k.id })); }
@@ -3231,12 +3924,14 @@
         return y;
       };
       if (JOBS[rootId]) layout(JOBS[rootId]);
-      const svgH = Math.max(180, TOP_PAD + leaf * ROW_STEP + 20);
+      const svgH = Math.max(180, TOP_PAD + leaf * ROW_STEP + 24);
 
-      const filterBtns = [{ id:'all', label:'🌳 全部五系' }, ...Object.values(JOB_BRANCHES).filter(b => b.id !== 'apprentice').map(b => ({ id:b.id, label:`${b.icon} ${b.name}` }))];
-      const colHeaders = filter === 'all'
-        ? [['第0層 起點 (0點)', COL_X[0]], ['第1層 路線 (20點)', COL_X[1]], ['第2層 進階 (1,000點)', COL_X[2]], ['第3層 宗師 (5,000點)', COL_X[3]]]
-        : [['第1層 路線 (20點)', COL_X[1]], ['第2層 進階 (1,000點)', COL_X[2]], ['第3層 宗師 (5,000點)', COL_X[3]]];
+      const filterBtns = [{ id:'all', label:'🌱 第0+1層總覽' }, ...Object.values(JOB_BRANCHES).filter(b => b.id !== 'apprentice').map(b => ({ id:b.id, label:`${b.icon} ${b.name}` }))];
+      const colHeaders = overviewOnly
+        ? [['第0層 起點 (0點)', COL_X[0]], ['第1層 路線（點擊展開後2層）', COL_X[1]]]
+        : (filter === 'all'
+          ? [['第0層 起點 (0點)', COL_X[0]], ['第1層 路線 (20點)', COL_X[1]], ['第2層 進階 (1,000點)', COL_X[2]], ['第3層 宗師 (5,000點)', COL_X[3]]]
+          : [['第1層 路線 (20點)', COL_X[1]], ['第2層 進階 (1,000點)', COL_X[2]], ['第3層 宗師 (5,000點)', COL_X[3]]]);
 
       const edgesSvg = edges.map(e => {
         const p = nodePos[e.from], c = nodePos[e.to];
@@ -3253,46 +3948,32 @@
         const isCur = job.id === curJob.id;
         const isAnc = lineage.has(job.id) && !isCur;
         const isReady = job.parent === curJob.id && userData.jobExp >= job.req;
-        const isSel = job.id === selJob.id;
+        const isSel = job.id === selectedJobTreeNode;
         let cls = 'bg-stone-900/95 border-stone-600 text-stone-200';
         let badge = job.req === 0 ? '0點' : (job.req >= 1000 ? `${job.req / 1000}K` : `${job.req}點`);
         if (isCur) { cls = 'bg-emerald-700 border-yellow-300 text-white'; badge = '目前'; }
         else if (isAnc) { cls = 'bg-amber-800/85 border-amber-300 text-amber-100'; badge = '✓'; }
         else if (isReady) { cls = 'bg-emerald-600 border-emerald-200 text-stone-950 job-node-ready'; badge = '可轉!'; }
-        return `<button type="button" onclick="selectJobTreeNode('${job.id}')" class="job-tree-node touch-btn absolute rounded-xl border-2 px-2 flex items-center justify-between gap-1 text-left ${cls}" style="left:${x}px; top:${y}px; transform:translateY(-50%); width:${NODE_W}px; height:${NODE_H}px; ${isSel ? 'box-shadow:0 0 0 3px #38bdf8;' : ''}">
-          <span class="truncate text-[11px] font-black">${br.icon} ${job.name}</span>
-          <span class="shrink-0 px-1 py-0.5 rounded bg-black/35 text-[9px] font-black">${badge}</span>
+        const pSize = NODE_H >= 52 ? 'w-9 h-9' : 'w-8 h-8';
+        return `<button type="button" onclick="selectJobTreeNode('${job.id}')" class="job-tree-node touch-btn absolute rounded-xl border-2 px-1.5 flex items-center justify-between gap-1.5 text-left ${cls}" style="left:${x}px; top:${y}px; transform:translateY(-50%); width:${NODE_W}px; height:${NODE_H}px; ${isSel ? 'box-shadow:0 0 0 3px #38bdf8;' : ''}">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <div class="${pSize} shrink-0 rounded-lg overflow-hidden border border-white/40">${getJobPortraitSvg(job)}</div>
+            <span class="truncate text-[11px] font-black">${job.name}</span>
+          </div>
+          <span class="shrink-0 px-1 py-0.5 rounded bg-black/40 text-[9px] font-black">${badge}</span>
         </button>`;
       }).join('');
 
       return `
-        <div class="rounded-2xl bg-stone-950/85 border border-sky-400/60 p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
-          <div class="space-y-1 min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-sm font-black text-amber-200">${selBr.icon} ${selJob.name}</span>
-              <span class="px-2 py-0.5 rounded-full bg-stone-800 border border-stone-600 text-[10px] font-black text-sky-200">第 ${selJob.tier} 層｜需 ${selJob.req} 歷練</span>
-              ${selJob.id === curJob.id ? '<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-[10px] font-black text-white">目前職業</span>' : ''}
-            </div>
-            <div class="text-stone-200">${selJob.desc}</div>
-            <div class="text-[11px] text-fuchsia-200 font-bold">✨ 3D 職業特色外型：${selTheme.desc}</div>
-          </div>
-          <div class="flex flex-col gap-1.5 shrink-0 min-w-[210px]">
-            ${canProm
-              ? `<label class="flex items-center gap-1.5 text-[10px] text-amber-100 font-bold"><input type="checkbox" ${jobAutoApplyLook ? 'checked' : ''} onchange="jobAutoApplyLook=this.checked" /> 轉職時同步套用職業特色外型</label>
-                 <button type="button" onclick="promoteToJob('${selJob.id}')" class="touch-btn py-2 px-3 rounded-xl bg-emerald-400 border-2 border-stone-950 text-stone-950 font-black">⬆️ 立即轉職為 ${selJob.name}</button>`
-              : (selJob.id === curJob.id
-                ? `<button type="button" onclick="applyJobVisualTheme('${selJob.id}', true)" class="touch-btn py-2 px-3 rounded-xl bg-fuchsia-600 border-2 border-stone-950 text-white font-black">🎨 套用此職業特色外觀</button>`
-                : `<div class="text-center py-1.5 px-2 rounded-xl bg-stone-900 border border-stone-700 text-[11px] text-stone-300 font-bold">${isDirect ? `尚缺 ${Math.max(0, selJob.req - userData.jobExp)} 歷練點` : `需先晉升「${selJob.parent && JOBS[selJob.parent] ? JOBS[selJob.parent].name : '學徒'}」`}</div>`)}
-          </div>
-        </div>
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap gap-1.5">
-            ${filterBtns.map(f => `<button type="button" onclick="setJobTreeFilter('${f.id}')" class="touch-btn px-2.5 py-1 rounded-xl border text-[11px] font-black ${filter === f.id ? 'bg-sky-400 border-stone-950 text-stone-950' : 'bg-stone-900 border-stone-600 text-stone-200'}">${f.label}</button>`).join('')}
+            ${filterBtns.map(f => `<button type="button" onclick="setJobTreeFilter('${f.id}')" class="touch-btn px-2.5 py-1 rounded-xl border text-[11px] font-black ${(filter === f.id && !jobTreeShowAll) ? 'bg-sky-400 border-stone-950 text-stone-950' : 'bg-stone-900 border-stone-600 text-stone-200'}">${f.label}</button>`).join('')}
+            <button type="button" onclick="toggleJobTreeShowAll()" class="touch-btn px-2.5 py-1 rounded-xl border text-[11px] font-black ${jobTreeShowAll ? 'bg-amber-400 border-stone-950 text-stone-950' : 'bg-stone-900 border-stone-600 text-amber-200'}">🌳 展開全部39職</button>
           </div>
           <div class="text-[11px] text-amber-200 font-bold">目前歷練：<b>${userData.jobExp} / ${getNextThreshold(userData.jobExp)}</b>（單字×1・重組×2・拼寫×3）</div>
         </div>
         <div class="rounded-2xl bg-stone-950/75 border-2 border-amber-400/40 p-2 overflow-x-auto hide-scroll">
-          <div class="relative" style="width:${svgW}px; height:${svgH + 26}px;">
+          <div class="relative ${overviewOnly ? 'mx-auto' : ''}" style="width:${svgW}px; height:${svgH + 26}px;">
             ${colHeaders.map(([lbl, lx]) => `<div class="absolute top-0 text-[10px] font-black text-amber-300" style="left:${lx}px; width:${NODE_W}px; text-align:center;">${lbl}</div>`).join('')}
             <div class="relative" style="top:22px; width:${svgW}px; height:${svgH}px;">
               <svg width="${svgW}" height="${svgH}" class="absolute inset-0 pointer-events-none">${edgesSvg}</svg>
@@ -3301,22 +3982,33 @@
           </div>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] text-stone-300">
-          <div>圖例：<span class="text-yellow-300 font-bold">━━ 目前晉升路徑</span> ｜ <span class="text-emerald-300 font-bold">┅┅ 可立即轉職</span> ｜ <span class="text-sky-300 font-bold">藍框 已選取檢視</span></div>
+          <div>圖例：<span class="text-yellow-300 font-bold">━━ 目前晉升路徑</span> ｜ <span class="text-emerald-300 font-bold">┅┅ 可立即轉職</span> ｜ <span class="text-sky-300 font-bold">藍框 3D 預覽中</span></div>
           ${curJob.tier > 0 ? `<button type="button" onclick="resetJobBranch()" class="touch-btn px-3 py-1.5 rounded-xl bg-rose-900/70 border border-rose-400 text-rose-100 font-black text-xs">🔄 花費 🪙 300 轉修回學徒重選（保留歷練值）</button>` : ''}
         </div>
       `;
     }
 
     function openJobModal() {
-      selectedJobTreeNode = (userData && userData.jobId) || 'apprentice';
+      const cur = (userData && userData.jobId) || 'apprentice';
+      selectedJobTreeNode = cur;
+      const curInfo = getJobInfo(cur);
+      jobTreeBranchFilter = curInfo.tier > 0 ? curInfo.branch : 'all';
+      jobTreeShowAll = false;
       document.getElementById('modal-job').classList.remove('hidden');
       renderJobModal('tree');
+      requestAnimationFrame(() => {
+        JobPreview3D.init();
+        JobPreview3D.setJob(selectedJobTreeNode);
+        setTimeout(() => { JobPreview3D.resize(); JobPreview3D.setJob(selectedJobTreeNode); }, 80);
+      });
     }
     function renderJobModal(tab) {
+      currentJobModalTab = tab;
       ['tree','promote','items'].forEach(t => {
         const b = document.getElementById(`jtab-${t}`);
         if (b) b.className = `touch-btn px-3 py-1.5 rounded-xl font-black ${t === tab ? 'bg-amber-400 text-stone-950' : 'bg-stone-800 text-stone-200'}`;
       });
+      updateJobPreviewCard();
       const body = document.getElementById('job-modal-body');
       const curJob = getJobInfo(userData.jobId);
       const curBr = JOB_BRANCHES[curJob.branch];
@@ -3335,10 +4027,16 @@
             ${children.length ? children.map(c => {
               const ok = userData.jobExp >= c.req;
               const cb = JOB_BRANCHES[c.branch];
-              return `<div class="rounded-2xl bg-stone-900 border-2 ${ok ? 'border-emerald-400' : 'border-stone-700'} p-3 space-y-1.5">
-                <div class="font-black text-amber-200">${cb.icon} ${c.name}（需 ${c.req} 點）</div>
-                <div class="text-[11px] text-stone-300">${c.desc}</div>
-                <button type="button" ${ok ? '' : 'disabled'} onclick="promoteToJob('${c.id}')" class="touch-btn w-full py-1.5 rounded-xl font-black ${ok ? 'bg-emerald-500 text-stone-950' : 'bg-stone-800 text-stone-500'}">${ok ? '⬆️ 立即轉職' : `尚缺 ${c.req - userData.jobExp} 點`}</button>
+              return `<div class="rounded-2xl bg-stone-900 border-2 ${ok ? 'border-emerald-400' : 'border-stone-700'} p-3 flex items-center gap-3">
+                <button type="button" onclick="previewJobIn3D('${c.id}')" class="touch-btn w-16 h-16 shrink-0 rounded-xl overflow-hidden border-2 border-amber-300/70" title="點此在上方 3D 舞台預覽">${getJobPortraitSvg(c)}</button>
+                <div class="flex-1 min-w-0 space-y-1.5">
+                  <div class="font-black text-amber-200">${cb.icon} ${c.name}（需 ${c.req} 點）</div>
+                  <div class="text-[11px] text-stone-300">${c.desc}</div>
+                  <div class="flex gap-1.5">
+                    <button type="button" onclick="previewJobIn3D('${c.id}')" class="touch-btn px-2.5 py-1 rounded-xl bg-sky-500 text-stone-950 font-black text-[11px]">👀 預覽3D</button>
+                    <button type="button" ${ok ? '' : 'disabled'} onclick="promoteToJob('${c.id}')" class="touch-btn flex-1 py-1 rounded-xl font-black text-[11px] ${ok ? 'bg-emerald-500 text-stone-950' : 'bg-stone-800 text-stone-500'}">${ok ? '⬆️ 立即轉職' : `尚缺 ${c.req - userData.jobExp} 點`}</button>
+                  </div>
+                </div>
               </div>`;
             }).join('') : '<div class="text-emerald-300 font-bold">🎊 已達成最高第 3 層終極職業！</div>'}
           </div>
@@ -3356,18 +4054,21 @@
       if (jobAutoApplyLook) applyJobVisualTheme(jobId, false);
       else {
         saveUser(currentUser, userData, true);
-        Studio3D.rebuild(); if (battleState.active) Battle3D.rebuildScene();
+        Studio3D.rebuild(); JobPreview3D.setJob(jobId);
+        if (battleState.active) Battle3D.rebuildScene();
         if (!document.getElementById('screen-exam').classList.contains('hidden')) Exam3D.rebuild();
       }
       AudioEngine.playSfx('level_up');
       showMsg('🎊 恭喜晉升！', `已轉職為「${JOB_BRANCHES[target.branch].icon} ${target.name}」！\n${jobAutoApplyLook ? '✨ 已自動套用專屬 3D 職業外觀並解鎖該系 1 階武防！' : '可隨時點「套用此職業特色外觀」更換造型。'}`);
-      renderJobModal('tree');
+      renderJobModal(currentJobModalTab);
     }
     function resetJobBranch() {
       if (userData.coins < 300) { showMsg('金幣不足', '轉修重選需要 🪙 300 金幣喔！'); return; }
       userData.coins -= 300; userData.jobId = 'apprentice'; selectedJobTreeNode = 'apprentice';
+      jobTreeBranchFilter = 'all'; jobTreeShowAll = false;
       saveUser(currentUser, userData, true);
-      Studio3D.rebuild(); if (battleState.active) Battle3D.rebuildScene();
+      Studio3D.rebuild(); JobPreview3D.setJob('apprentice');
+      if (battleState.active) Battle3D.rebuildScene();
       showToast('🔄 已轉修回學徒，歷練值完整保留！');
       renderJobModal('tree');
     }
@@ -3744,7 +4445,7 @@
       setBattleMode, answerChoice, submitSpelling, pickUnscrambleWord, clearUnscramble, submitUnscramble, speakCurrentQuestion, showBattleHint,
       openBattleBag, useBattleItem, retreatBattle,
       openJobModal, renderJobModal, promoteToJob, resetJobBranch, setJobTreeFilter, selectJobTreeNode, applyJobVisualTheme,
-      openShopModal, setShopTab, setShopFilter, renderShop, buyShopItem, buyWeapon, buyShield, equipWeapon, equipShield,
+      toggleJobTreeShowAll, previewJobIn3D, updateJobPreviewCard, JobPreview3D,
       openGearBoxModal, setGearBoxTab, renderGearBox, equipAccessoryFromBox,
       openStagesModal, renderStages, hatchSpiritPet, playStage, answerStageQuiz, openExamScreen, answerExam,
       openRadioModal, setRadioTab, renderRadioList,
