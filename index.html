@@ -130,6 +130,109 @@
     .rarity-rare { border-color: #38bdf8; }
     .rarity-spirit { border-color: #c084fc; }
     .rarity-immortal { border-color: #fbbf24; box-shadow: 0 0 12px rgba(251, 191, 36, 0.35); }
+    /* 單字拼寫 ×3：戳泡泡輸入法樣式 */
+    .spell-bubble-stage {
+      position: relative;
+      background: radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.25), rgba(14, 116, 144, 0.28) 55%, rgba(15, 23, 42, 0.72) 100%);
+      border: 2px solid rgba(125, 211, 252, 0.65);
+      box-shadow: inset 0 2px 14px rgba(186, 230, 253, 0.2);
+    }
+    @keyframes bubbleBob {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-7px) scale(1.03); }
+    }
+    @keyframes bubblePop {
+      0% { transform: scale(1); opacity: 1; }
+      45% { transform: scale(1.36); opacity: 0.92; filter: brightness(1.3); }
+      100% { transform: scale(0.15); opacity: 0; }
+    }
+    @keyframes bubbleBurstDot {
+      0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+      100% { transform: translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(0.2); opacity: 0; }
+    }
+    .spell-bubble {
+      position: relative;
+      width: 52px;
+      height: 52px;
+      border-radius: 9999px;
+      border: 2.5px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 5px 10px rgba(0, 0, 0, 0.35), inset -4px -6px 10px rgba(0, 0, 0, 0.14), inset 4px 4px 8px rgba(255, 255, 255, 0.85);
+      color: #0f172a;
+      font-weight: 900;
+      font-size: 1.35rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      animation: bubbleBob ease-in-out infinite;
+      transition: transform 0.1s ease, opacity 0.2s ease, filter 0.12s ease;
+    }
+    @media (min-width: 640px) {
+      .spell-bubble {
+        width: 58px;
+        height: 58px;
+        font-size: 1.5rem;
+      }
+    }
+    .spell-bubble::before {
+      content: '';
+      position: absolute;
+      top: 17%;
+      left: 20%;
+      width: 28%;
+      height: 18%;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.9);
+      transform: rotate(-32deg);
+      pointer-events: none;
+    }
+    .spell-bubble:hover:not(:disabled):not(.used) {
+      filter: brightness(1.08);
+      transform: scale(1.09);
+    }
+    .spell-bubble:active:not(:disabled):not(.used) {
+      transform: scale(0.92);
+    }
+    .spell-bubble.popping {
+      animation: bubblePop 0.26s ease-out forwards !important;
+      pointer-events: none;
+    }
+    .spell-bubble.used {
+      opacity: 0.12;
+      transform: scale(0.45) !important;
+      animation: none !important;
+      pointer-events: none;
+    }
+    .bubble-droplet {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 30;
+      animation: bubbleBurstDot 0.42s ease-out forwards;
+    }
+    .spell-slot {
+      min-width: 34px;
+      height: 40px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.15rem;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+    @media (min-width: 640px) {
+      .spell-slot {
+        min-width: 40px;
+        height: 44px;
+        font-size: 1.25rem;
+      }
+    }
   </style>
 </head>
 <body class="p-2 sm:p-3">
@@ -191,43 +294,40 @@
             <div class="text-center py-1.5 rounded-xl bg-amber-400 border-2 border-stone-950 text-xs font-black text-stone-950">▶ 以 Chun 登入冒險</div>
           </button>
 
-          <button type="button" onclick="selectPlayer('Yuyu')" class="touch-btn rounded-3xl bg-gradient-to-b from-pink-400 to-rose-600 border-4 border-stone-950 p-4 text-left shadow-[0_6px_0_#0f172a] space-y-2">
+          <button type="button" onclick="selectPlayer('Yuyu')" class="touch-btn rounded-3xl bg-gradient-to-b from-pink-500 to-rose-700 border-4 border-stone-950 p-4 text-left shadow-[0_6px_0_#0f172a] space-y-2">
             <div class="flex items-center gap-3">
-              <div id="login-avatar-Yuyu" class="w-16 h-16 rounded-2xl bg-rose-950 border-2 border-amber-300 flex items-center justify-center text-2xl font-black text-pink-100 overflow-hidden shrink-0">Yuyu</div>
+              <div id="login-avatar-Yuyu" class="w-16 h-16 rounded-2xl bg-rose-950 border-2 border-amber-300 flex items-center justify-center text-2xl font-black text-rose-100 overflow-hidden shrink-0">Yuyu</div>
               <div class="min-w-0">
                 <div class="text-2xl font-black text-white drop-shadow-[0_2px_0_#000]">Yuyu</div>
                 <div id="login-job-Yuyu" class="inline-block px-2 py-0.5 rounded-full bg-emerald-500/90 border border-stone-950 text-[11px] font-black text-stone-950">🌱 學徒 0/20</div>
               </div>
             </div>
-            <div id="login-stat-Yuyu" class="text-xs font-bold text-pink-100">🪙 220｜🌿 0｜⚔️ 0勝｜預設 HWG5 U3+U4</div>
+            <div id="login-stat-Yuyu" class="text-xs font-bold text-rose-100">🪙 220｜🌿 0｜⚔️ 0勝｜預設 HWG5 U3+U4</div>
             <div class="text-center py-1.5 rounded-xl bg-amber-400 border-2 border-stone-950 text-xs font-black text-stone-950">▶ 以 Yuyu 登入冒險</div>
           </button>
         </div>
 
-        <div class="text-[11px] text-amber-100/80 leading-relaxed">
-          💡 提示：支援跨裝置雲端同步（<b>bencao-game</b>）、離線單機試玩與 <b>.json / 備份碼</b> 還原。<br />
-          對戰獎勵倍率：<b>單字選擇 ×1</b>｜<b>句型重組 ×2</b>｜<b>單字拼寫 ×3</b>
-        </div>
+        <p class="text-[11px] text-amber-100/75 font-bold">☀️ 支援電腦與 iPad 平板觸控操作・所有進度自動同步保存</p>
       </div>
     </section>
 
-    <!-- ==================== 2. 遊戲主頂部工具列（登入後顯示） ==================== -->
+    <!-- ==================== 2. 登入後頂部狀態與工具列 ==================== -->
     <header id="game-topbar" class="hidden space-y-2">
-      <div class="scroll-card rounded-2xl p-2.5 flex flex-wrap items-center justify-between gap-2">
-        <!-- 左側角色資訊（已移除「藥師」二字） -->
+      <div class="scroll-card rounded-3xl px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <!-- 左側角色資訊 -->
         <div class="flex items-center gap-2.5 min-w-0">
-          <div id="top-avatar" class="w-11 h-11 rounded-xl bg-sky-600 border-2 border-amber-300 flex items-center justify-center font-black text-white text-xs overflow-hidden shrink-0">Chun</div>
-          <div class="min-w-0">
+          <div id="top-avatar" class="w-12 h-12 rounded-2xl bg-sky-950 border-2 border-amber-300 flex items-center justify-center text-sm font-black text-sky-100 overflow-hidden shrink-0">Chun</div>
+          <div class="min-w-0 space-y-0.5">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <span id="top-name" class="text-base sm:text-lg font-black text-amber-200 leading-tight">Chun</span>
-              <span id="top-job-badge" class="px-2 py-0.5 rounded-full bg-emerald-700 border border-emerald-300 text-[10px] font-black text-white">🌱 學徒</span>
-              <span id="top-job-exp" class="text-[10px] font-black text-sky-200">歷練 0/20</span>
+              <span id="top-name" class="text-base sm:text-lg font-black text-amber-200 leading-none">Chun</span>
+              <span id="top-job-badge" class="px-2 py-0.5 rounded-full bg-emerald-600 border border-stone-950 text-[10px] font-black text-white">🌱 學徒</span>
+              <span id="top-job-exp" class="text-[11px] font-black text-sky-200">歷練 0/20</span>
             </div>
             <div class="flex items-center gap-2.5 text-[11px] font-black text-amber-100 flex-wrap">
               <span>🪙 <span id="top-coins">220</span></span>
               <span>🌿 <span id="top-herbs">0</span></span>
-              <span>⚔️ <span id="top-wins">0</span> 勝</span>
-              <span>🥚 <span id="top-pets">0</span> 靈寵</span>
+              <span>⚔️ <span id="top-wins">0</span>勝</span>
+              <span>🥚 <span id="top-pets">0</span>靈寵</span>
             </div>
           </div>
         </div>
@@ -501,10 +601,46 @@
           <!-- 選擇題區 -->
           <div id="battle-choice-area" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
 
-          <!-- 拼寫區 -->
-          <div id="battle-spell-area" class="hidden flex-col sm:flex-row gap-2">
-            <input id="bt-spell-input" type="text" placeholder="請輸入完整英文單字或片語..." autocomplete="off" onkeydown="if(event.key==='Enter') submitSpelling()" class="flex-1 rounded-xl bg-stone-900 border-2 border-amber-400 px-3 py-2 text-sm font-bold text-white outline-none" />
-            <button type="button" onclick="submitSpelling()" class="touch-btn px-4 py-2 rounded-xl bg-emerald-400 border-2 border-stone-950 text-sm font-black text-stone-950">⚔️ 送出攻擊</button>
+          <!-- 拼寫區（鍵盤輸入 / 戳泡泡輸入法雙模式） -->
+          <div id="battle-spell-area" class="hidden flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <div class="inline-flex rounded-xl bg-stone-900 border border-amber-400/50 p-0.5 gap-1">
+                <button type="button" id="spell-mode-bubble" onclick="setSpellInputMode('bubble')" class="touch-btn px-2.5 py-1 rounded-lg bg-sky-400 text-stone-950 font-black">🫧 戳泡泡輸入</button>
+                <button type="button" id="spell-mode-kbd" onclick="setSpellInputMode('keyboard')" class="touch-btn px-2.5 py-1 rounded-lg bg-transparent text-stone-300 font-black">⌨️ 鍵盤輸入</button>
+              </div>
+              <label id="spell-decoy-wrap" class="flex items-center gap-1.5 text-sky-200 font-bold cursor-pointer select-none">
+                <input id="bt-bubble-decoys" type="checkbox" checked onchange="toggleBubbleDecoys(this.checked)" class="accent-sky-400" />
+                含干擾泡泡
+              </label>
+            </div>
+
+            <!-- 原本鍵盤輸入法 -->
+            <div id="spell-keyboard-wrap" class="hidden flex-col sm:flex-row gap-2">
+              <input id="bt-spell-input" type="text" placeholder="請輸入完整英文單字或片語..." autocomplete="off" onkeydown="if(event.key==='Enter') submitSpelling()" class="flex-1 rounded-xl bg-stone-900 border-2 border-amber-400 px-3 py-2 text-sm font-bold text-white outline-none" />
+              <button type="button" onclick="submitSpelling()" class="touch-btn px-4 py-2 rounded-xl bg-emerald-400 border-2 border-stone-950 text-sm font-black text-stone-950">⚔️ 送出攻擊</button>
+            </div>
+
+            <!-- 新增戳泡泡輸入法 -->
+            <div id="spell-bubble-wrap" class="space-y-2.5">
+              <!-- 已戳入的字母格（點格子可退回該字母泡泡） -->
+              <div id="bt-bubble-slots" class="min-h-[54px] rounded-2xl bg-stone-900/95 border-2 border-sky-400/70 px-2.5 py-2 flex flex-wrap justify-center items-center gap-x-4 gap-y-2"></div>
+
+              <!-- 漂浮泡泡池 -->
+              <div id="bt-bubble-stage" class="spell-bubble-stage rounded-2xl p-3 sm:p-4 min-h-[132px] overflow-hidden flex items-center justify-center">
+                <div id="bt-bubble-fx" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+                <div id="bt-bubble-pool" class="relative z-10 flex flex-wrap justify-center items-center gap-2.5 sm:gap-3"></div>
+              </div>
+
+              <!-- 操作按鈕列 -->
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap gap-1.5 text-xs">
+                  <button type="button" onclick="undoBubbleLetter()" class="touch-btn px-3 py-1.5 rounded-xl bg-stone-700 border border-stone-500 text-white font-black">⬅️ 退回一格</button>
+                  <button type="button" onclick="resetBubbleSpelling()" class="touch-btn px-3 py-1.5 rounded-xl bg-stone-700 border border-stone-500 text-white font-black">↺ 全部重戳</button>
+                  <button type="button" onclick="shuffleBubbleSpelling()" class="touch-btn px-3 py-1.5 rounded-xl bg-sky-700 border border-sky-400/70 text-white font-black">🔀 重洗泡泡</button>
+                </div>
+                <button type="button" id="bt-bubble-submit" onclick="submitSpelling()" class="touch-btn px-4 py-2 rounded-xl bg-emerald-400 border-2 border-stone-950 text-sm font-black text-stone-950">⚔️ 送出攻擊</button>
+              </div>
+            </div>
           </div>
 
           <!-- 句型重組區 -->
@@ -911,7 +1047,7 @@
     function mkBook(title, units) { return { title, units }; }
 
     const BOOK_ORDER_A = ['book1','book2','book3','book4','book5','book6','book7','book8'];
-    const BOOK_ORDER_B = ['opw1','opw2','opw3','hwg4','hwg5','ww8','ww9'];
+    const BOOK_ORDER_B = ['opw1','opw2','opw3','opw4','hwg4','hwg5','ww8','ww9'];
     const ALL_BOOK_KEYS = [...BOOK_ORDER_A, ...BOOK_ORDER_B];
 
     const DATABASE_MAP = {
@@ -980,6 +1116,48 @@
         u2: { name: 'U2 Long i', words: [mkWord('bike','腳踏車'),mkWord('kite','風箏'),mkWord('hike','健行'),mkWord('nine','九'),mkWord('line','排隊'),mkWord('pine','松樹'),mkWord('five','五'),mkWord('time','時間')], sents: ['Fly a kite at five.','Let us hike near the pines.'] },
         u3: { name: 'U3 Long o', words: [mkWord('bone','骨頭'),mkWord('home','家'),mkWord('nose','鼻子'),mkWord('rope','繩子'),mkWord('rose','玫瑰'),mkWord('boat','小船'),mkWord('coat','大衣'),mkWord('road','道路')], sents: ['Take the boat home.','The dog hides a bone.'] },
         u4: { name: 'U4 Long u/ee', words: [mkWord('cube','方塊'),mkWord('tube','管子'),mkWord('mute','靜音'),mkWord('cute','可愛的'),mkWord('bee','蜜蜂'),mkWord('tree','大樹'),mkWord('seed','種子'),mkWord('green','綠色')], sents: ['A cute bee loves the tree.','Plant a green seed today.'] }
+      }),
+      opw4: mkBook('OPW 4', {
+        u1: { name: 'U1 bl/br/cl/cr/fl/gl', words: [
+          mkWord('black','黑色','bl'),mkWord('blanket','毛毯','bl'),mkWord('bride','新娘','br'),mkWord('broom','掃把','br'),
+          mkWord('clock','時鐘','cl'),mkWord('club','俱樂部','cl'),mkWord('crab','螃蟹','cr'),mkWord('crocodile','鱷魚','cr'),
+          mkWord('flag','旗幟','fl'),mkWord('fly','蒼蠅','fl'),mkWord('glass','玻璃杯','gl'),mkWord('globe','地球儀','gl')
+        ], sents: ['The bride has a broom.','Look at the black clock.','A crab is on the flag.','A fly is near the glass.'] },
+        u2: { name: 'U2 dr/fr/gr/pl/sl/tr', words: [
+          mkWord('dress','洋裝','dr'),mkWord('drum','鼓','dr'),mkWord('Friday','星期五','fr'),mkWord('frog','青蛙','fr'),
+          mkWord('grass','草地','gr'),mkWord('green','綠色','gr'),mkWord('plate','盤子','pl'),mkWord('play','玩耍','pl'),
+          mkWord('sleep','睡覺','sl'),mkWord('slide','溜滑梯','sl'),mkWord('tree','大樹','tr'),mkWord('truck','卡車','tr')
+        ], sents: ['The green frog plays on the grass.','I play the drum on Friday.','The red truck is near the tree.','Put the plate near the slide.'] },
+        u3: { name: 'U3 sm/sn/sp/st/sw', words: [
+          mkWord('fast','快速的','st'),mkWord('smile','微笑','sm'),mkWord('smoke','煙霧','sm'),mkWord('snake','蛇','sn'),
+          mkWord('snow','雪','sn'),mkWord('spoon','湯匙','sp'),mkWord('spot','斑點','sp'),mkWord('stamp','郵票','st'),
+          mkWord('stop','停止','st'),mkWord('swim','游泳','sw'),mkWord('swing','盪鞦韆','sw'),mkWord('test','測驗','st')
+        ], sents: ['A fast snake sees the snow.','Please stop and smile now.','I swim and play on the swing.','Put the spoon near the stamp.'] },
+        u4: { name: 'U4 ch/sh/ph/wh', words: [
+          mkWord('brush','刷子','sh'),mkWord('catch','接住','ch'),mkWord('chick','小雞','ch'),mkWord('dolphin','海豚','ph'),
+          mkWord('fish','魚','sh'),mkWord('lunch','午餐','ch'),mkWord('phone','電話','ph'),mkWord('shell','貝殼','sh'),
+          mkWord('ship','輪船','sh'),mkWord('watch','手錶','ch'),mkWord('whale','鯨魚','wh'),mkWord('white','白色','wh')
+        ], sents: ['The white whale swims near the ship.','A chick eats lunch by the shell.','The dolphin can catch the fish.','I brush and check my phone.'] },
+        u5: { name: 'U5 th/ck/qu', words: [
+          mkWord('bath','洗澡','th'),mkWord('duck','鴨子','ck'),mkWord('father','爸爸','th'),mkWord('mother','媽媽','th'),
+          mkWord('queen','皇后','qu'),mkWord('quilt','棉被','qu'),mkWord('rocket','火箭','ck'),mkWord('teeth','牙齒','th'),
+          mkWord('that','那個','th'),mkWord('think','思考','th'),mkWord('this','這個','th'),mkWord('three','三','th')
+        ], sents: ['The queen has a warm quilt.','That duck sees three rockets.','My father and mother think of this.','Brush your teeth after your bath.'] },
+        u6: { name: 'U6 lt/mp/nd/ng/nk/nt', words: [
+          mkWord('adult','大人','lt'),mkWord('bank','銀行','nk'),mkWord('belt','皮帶','lt'),mkWord('camp','露營','mp'),
+          mkWord('hand','手','nd'),mkWord('king','國王','ng'),mkWord('lamp','檯燈','mp'),mkWord('long','長的','ng'),
+          mkWord('paint','油漆','nt'),mkWord('pink','粉紅色','nk'),mkWord('tent','帳篷','nt'),mkWord('wind','風','nd')
+        ], sents: ['The king goes to the bank.','We camp in a green tent.','The adult wears a pink belt.','The lamp is in my long hand.'] },
+        u7: { name: 'U7 sc/sk/spl/spr/squ/str', words: [
+          mkWord('desk','書桌','sk'),mkWord('scale','體重計','sc'),mkWord('school','學校','sch'),mkWord('skunk','臭鼬','sk'),
+          mkWord('splash','潑水','spl'),mkWord('splint','夾板','spl'),mkWord('spray','噴霧','spr'),mkWord('spring','春天','spr'),
+          mkWord('square','正方形','squ'),mkWord('squid','魷魚','squ'),mkWord('string','細繩','str'),mkWord('strong','強壯的','str')
+        ], sents: ['The strong squid is near the desk.','A skunk goes to school in spring.','Draw a green square on the scale.','Do not splash or spray the string.'] },
+        u8: { name: 'U8 soft c/g & -s', words: [
+          mkWord('cage','籠子','soft g'),mkWord('cell phone','手機','soft c'),mkWord('cheese','起司','s /z/'),mkWord('city','城市','soft c'),
+          mkWord('giant','巨人','soft g'),mkWord('giraffe','長頸鹿','soft g'),mkWord('ice cream','冰淇淋','soft c'),mkWord('jeans','牛仔褲','s /z/'),
+          mkWord('legs','雙腿','s /z/'),mkWord('orange','柳丁','soft g'),mkWord('rice','米飯','soft c'),mkWord('rose','玫瑰花','s /z/')
+        ], sents: ['The giraffe likes the giant orange.','I eat rice and cheese in the city.','She has ice cream and a cell phone.','Put the red rose near the cage.'] }
       }),
       hwg4: mkBook('Here We Go 4', {
         u1: { name: 'U1 Daily Life', words: [mkWord('get up','起床'),mkWord('go home','回家'),mkWord('go to bed','睡覺'),mkWord('study','讀書'),mkWord('shower','淋浴'),mkWord('lunch','午餐'),mkWord('dinner','晚餐'),mkWord('early','早的')], sents: ['I get up at six thirty.','She goes to bed early.'] },
@@ -1793,6 +1971,12 @@
           const hits = ['sword_slash','fire_blast','ice_spike','crit_boom','thunder','bow_twang','jade_chime'];
           this.playSfx(hits[Math.floor(Math.random() * hits.length)]);
         },
+        playBubblePop(pitchMul = 1) {
+          ensure();
+          const base = 360 * Math.max(0.8, Math.min(2.2, pitchMul));
+          playTone(base, 'sine', 0.08, 0.78, base * 0.95);
+          setTimeout(() => playTone(base * 1.9, 'triangle', 0.05, 0.35), 26);
+        },
         getTab() { return currentTab; },
         setTab(t) { currentTab = t; }
       };
@@ -1830,7 +2014,10 @@
       playerHP: 10, playerMaxHP: 10, playerMP: 10, playerMaxMP: 10,
       oppHP: 10, oppMaxHP: 10, shield: 0, atkBonus: 0, doubleCoins: false,
       combo: 0, selectedSkillId: 'w0', currentWord: null, currentSent: null,
-      options: [], unscramblePick: [], isAnimating: false
+      options: [], unscramblePick: [], isAnimating: false,
+      spellInputMode: safeLSGet('bencao_spell_mode') || 'bubble',
+      bubbleWithDecoys: safeLSGet('bencao_bubble_decoys') !== '0',
+      bubbleTargetChars: [], bubblePicks: [], bubbles: []
     };
     let stageQuizState = { stage: null, idx: 0, score: 0, cur: null, opts: [] };
     let examState = { turn: 'Chun', scoreChun: 0, scoreYuyu: 0, currentWord: null, options: [] };
@@ -3246,12 +3433,26 @@
       hideAllScreens();
       const topbar = document.getElementById('game-topbar');
       if (topbar) topbar.classList.remove('hidden');
-      const mapEl = document.getElementById('screen-map');
-      if (mapEl) mapEl.classList.remove('hidden');
+      const map = document.getElementById('screen-map');
+      if (map) map.classList.remove('hidden');
       syncBookSelectors();
-      updateTopbar();
       renderChinaMap();
+      updateTopbar();
       AudioEngine.playScene('adv');
+    }
+
+    // 支援單一單元（U1–U8）、雙單元混合（U1+U2 / U3+U4 / U5+U6 / U7+U8）與整冊全部單元
+    const DUAL_UNIT_PAIRS = [
+      { key: 'u1u2', a: 'u1', b: 'u2', label: 'U1 + U2 雙單元混合', short: 'U1+U2' },
+      { key: 'u3u4', a: 'u3', b: 'u4', label: 'U3 + U4 雙單元混合', short: 'U3+U4' },
+      { key: 'u5u6', a: 'u5', b: 'u6', label: 'U5 + U6 雙單元混合', short: 'U5+U6' },
+      { key: 'u7u8', a: 'u7', b: 'u8', label: 'U7 + U8 雙單元混合', short: 'U7+U8' }
+    ];
+    function getUnitOptionLabel(units, unitKey) {
+      const pair = DUAL_UNIT_PAIRS.find(p => p.key === unitKey);
+      if (pair) return pair.short;
+      if (unitKey === 'all') return '全冊';
+      return (units && units[unitKey] && units[unitKey].name.split(' ')[0]) || unitKey;
     }
 
     function getActivePool() {
@@ -3263,9 +3464,10 @@
         if (Array.isArray(u.words)) words = words.concat(u.words);
         if (Array.isArray(u.sents)) sents = sents.concat(u.sents);
       };
-      if (selectedUnit === 'u3u4') {
-        pushUnit(units.u3);
-        pushUnit(units.u4);
+      const pair = DUAL_UNIT_PAIRS.find(p => p.key === selectedUnit);
+      if (pair) {
+        pushUnit(units[pair.a]);
+        pushUnit(units[pair.b]);
       } else if (selectedUnit === 'all') {
         Object.values(units).forEach(pushUnit);
       } else {
@@ -3280,12 +3482,15 @@
       const book = DATABASE_MAP[selectedBook];
       const units = book.units || {};
       const unitKeys = Object.keys(units);
-      if (selectedUnit === 'u3u4' && !(units.u3 && units.u4)) selectedUnit = 'all';
-      else if (selectedUnit !== 'u3u4' && selectedUnit !== 'all' && !units[selectedUnit]) selectedUnit = (units.u3 && units.u4) ? 'u3u4' : 'all';
+      const dualPairs = DUAL_UNIT_PAIRS.filter(p => units[p.a] && units[p.b]);
+      const validDual = dualPairs.some(p => p.key === selectedUnit);
+      if (!validDual && selectedUnit !== 'all' && !units[selectedUnit]) {
+        selectedUnit = (units.u3 && units.u4) ? 'u3u4' : (dualPairs[0] ? dualPairs[0].key : 'all');
+      }
 
       const bookOpts = ALL_BOOK_KEYS.map(k => `<option value="${k}" ${k === selectedBook ? 'selected' : ''}>${escapeHtml(DATABASE_MAP[k].title)}</option>`).join('');
       const unitOpts = [
-        ...(units.u3 && units.u4 ? [`<option value="u3u4" ${selectedUnit === 'u3u4' ? 'selected' : ''}>⭐ U3 + U4 雙單元混合</option>`] : []),
+        ...dualPairs.map(p => `<option value="${p.key}" ${selectedUnit === p.key ? 'selected' : ''}>⭐ ${p.label}</option>`),
         `<option value="all" ${selectedUnit === 'all' ? 'selected' : ''}>📚 整冊全部單元</option>`,
         ...unitKeys.map(k => `<option value="${k}" ${selectedUnit === k ? 'selected' : ''}>${escapeHtml(units[k].name)}</option>`)
       ].join('');
@@ -3300,7 +3505,7 @@
       });
 
       const pool = getActivePool();
-      const uLabel = selectedUnit === 'u3u4' ? 'U3+U4' : (selectedUnit === 'all' ? '全冊' : ((units[selectedUnit] && units[selectedUnit].name.split(' ')[0]) || selectedUnit));
+      const uLabel = getUnitOptionLabel(units, selectedUnit);
       const pill = document.getElementById('book-summary-pill');
       if (pill) pill.textContent = `${book.title}｜${uLabel}（${pool.words.length} 字・${pool.sents.length} 句）`;
       if (battleState.active) {
@@ -3313,7 +3518,7 @@
       if (!DATABASE_MAP[b]) return;
       selectedBook = b;
       const units = DATABASE_MAP[b].units || {};
-      selectedUnit = (units.u3 && units.u4) ? 'u3u4' : 'all';
+      selectedUnit = b === 'opw4' ? 'all' : ((units.u3 && units.u4) ? 'u3u4' : 'all');
       syncBookSelectors();
       if (battleState.active) nextBattleQuestion();
     }
@@ -3553,15 +3758,17 @@
         playerHP: maxHp, playerMaxHP: maxHp, playerMP: 10, playerMaxMP: 10,
         oppHP: oppHp, oppMaxHP: oppHp, shield: 0, atkBonus: 0, doubleCoins: false,
         combo: 0, selectedSkillId: 'w0', currentWord: null, currentSent: null,
-        options: [], unscramblePick: [], isAnimating: false
+        options: [], unscramblePick: [], isAnimating: false,
+        spellInputMode: safeLSGet('bencao_spell_mode') || 'bubble',
+        bubbleWithDecoys: safeLSGet('bencao_bubble_decoys') !== '0',
+        bubbleTargetChars: [], bubblePicks: [], bubbles: []
       };
       hideAllScreens();
       document.getElementById('screen-battle').classList.remove('hidden');
       document.getElementById('battle-region-badge').textContent = `${r.icon} ${r.name}`;
-      document.getElementById('battle-q-badge').textContent = `${DATABASE_MAP[selectedBook].title}｜${selectedUnit === 'u3u4' ? 'U3+U4' : selectedUnit}`;
+      document.getElementById('battle-q-badge').textContent = `${DATABASE_MAP[selectedBook].title}｜${getUnitOptionLabel(DATABASE_MAP[selectedBook].units, selectedUnit)}`;
       renderSkillBar();
       setBattleMode('word');
-      updateBattleHUD();
       AudioEngine.playScene('battle');
       setTimeout(() => { Battle3D.init(); Battle3D.rebuildScene(); }, 40);
       if (opts.isCoop && window.CloudSync && window.CloudSync.pingCoop) {
@@ -3676,35 +3883,281 @@
         battleState.currentWord = w;
         const blank = w.en.split(' ').map(part => part[0] + '_'.repeat(Math.max(1, part.length - 1))).join(' ');
         document.getElementById('bt-question-text').textContent = w.zh;
-        document.getElementById('bt-question-sub').textContent = `拼寫提示：${blank}（答對享 ×3 倍經驗與道具！）`;
+        document.getElementById('bt-question-sub').textContent = `${w.ph ? `拼讀：${w.ph}｜` : ''}拼寫提示：${blank}（答對享 ×3 倍經驗與道具！）`;
         const inp = document.getElementById('bt-spell-input');
-        inp.value = ''; inp.focus();
+        if (inp) inp.value = '';
+        setupBubbleSpellingForWord(w);
+        renderSpellUI();
       } else {
         const w = pool.words[Math.floor(Math.random() * pool.words.length)];
         battleState.currentWord = w;
-        const choices = [w];
-        while (choices.length < 4 && choices.length < pool.words.length) {
-          const cand = pool.words[Math.floor(Math.random() * pool.words.length)];
-          if (!choices.some(c => c.en === cand.en)) choices.push(cand);
+        const opts = [w];
+        let guard = 0;
+        while (opts.length < 4 && opts.length < pool.words.length && guard < 80) {
+          guard++;
+          const c = pool.words[Math.floor(Math.random() * pool.words.length)];
+          if (!opts.some(x => x.en.toLowerCase() === c.en.toLowerCase())) opts.push(c);
         }
-        choices.sort(() => Math.random() - 0.5);
-        battleState.options = choices;
+        opts.sort(() => Math.random() - 0.5);
+        battleState.options = opts;
         document.getElementById('bt-question-text').textContent = w.en;
-        document.getElementById('bt-question-sub').textContent = w.ph ? `拼讀：${w.ph}` : '請選出正確中文解釋';
-        document.getElementById('battle-choice-area').innerHTML = choices.map((c, i) => `<button type="button" onclick="answerChoice(${i})" class="touch-btn py-2.5 px-3 rounded-2xl bg-stone-800 hover:bg-amber-400 hover:text-stone-950 border-2 border-amber-400/70 text-sm font-black text-amber-100">${c.zh}</button>`).join('');
+        document.getElementById('bt-question-sub').textContent = `${w.ph ? `拼讀：${w.ph}｜` : ''}請選出正確中文解釋（答對享 ×1 倍經驗與道具）`;
+        const ca = document.getElementById('battle-choice-area');
+        if (ca) {
+          ca.innerHTML = opts.map((o, i) => `<button type="button" onclick="answerChoice(${i})" class="touch-btn py-2.5 px-3 rounded-2xl bg-amber-400 border-2 border-stone-950 text-sm font-black text-stone-950">${escapeHtml(o.zh)}</button>`).join('');
+        }
       }
     }
 
-    function answerChoice(i) {
-      if (!battleState.active) return;
-      const picked = battleState.options[i];
-      if (picked && picked.en === battleState.currentWord.en) resolveHit(BATTLE_MODE_CONFIG.word.dmgMul);
-      else resolveMiss();
+    function answerChoice(idx) {
+      if (!battleState.active || !battleState.currentWord) return;
+      const picked = battleState.options[idx];
+      if (picked && picked.en === battleState.currentWord.en) {
+        resolveHit(BATTLE_MODE_CONFIG.word.dmgMul);
+      } else {
+        showToast(`正確答案：${battleState.currentWord.zh}`);
+        resolveMiss();
+      }
     }
+
+    // 單字拼寫 ×3 雙輸入法：鍵盤輸入 & 戳泡泡輸入
+    function getSpellTargetLetters() {
+      return (battleState.bubbleTargetChars || []).filter(ch => ch !== ' ');
+    }
+
+    function shuffleArr(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function setupBubbleSpellingForWord(w) {
+      const raw = String((w && w.en) || '').trim().toLowerCase();
+      battleState.bubbleTargetChars = raw.split('');
+      const letters = battleState.bubbleTargetChars.filter(ch => ch !== ' ');
+      battleState.bubblePicks = new Array(letters.length).fill(null);
+
+      const bubbles = letters.map((ch, idx) => ({ id: `t_${idx}_${ch}`, ch, used: false, isDecoy: false }));
+      if (battleState.bubbleWithDecoys && letters.length > 0) {
+        const decoyCount = letters.length >= 8 ? 2 : 3;
+        const pool = 'aeioubcdfghklmnprstwy'.split('');
+        for (let i = 0; i < decoyCount; i++) {
+          const dch = pool[Math.floor(Math.random() * pool.length)];
+          bubbles.push({ id: `d_${i}_${dch}`, ch: dch, used: false, isDecoy: true });
+        }
+      }
+
+      const hues = [195, 325, 42, 152, 268, 12, 178, 222];
+      battleState.bubbles = shuffleArr(bubbles).map((b, i) => ({
+        ...b,
+        hue: hues[(i + Math.floor(Math.random() * hues.length)) % hues.length],
+        dur: (2.3 + (i % 4) * 0.45).toFixed(2),
+        delay: (-(i * 0.35)).toFixed(2)
+      }));
+    }
+
+    function setSpellInputMode(mode) {
+      battleState.spellInputMode = mode === 'keyboard' ? 'keyboard' : 'bubble';
+      safeLSSet('bencao_spell_mode', battleState.spellInputMode);
+      if (battleState.spellInputMode === 'bubble' && battleState.currentWord && !battleState.bubbles.length) {
+        setupBubbleSpellingForWord(battleState.currentWord);
+      }
+      renderSpellUI();
+    }
+
+    function toggleBubbleDecoys(checked) {
+      battleState.bubbleWithDecoys = Boolean(checked);
+      safeLSSet('bencao_bubble_decoys', battleState.bubbleWithDecoys ? '1' : '0');
+      if (battleState.currentWord) {
+        setupBubbleSpellingForWord(battleState.currentWord);
+        renderBubbleSlots();
+        renderBubblePool();
+      }
+    }
+
+    function renderSpellUI() {
+      const isBubble = battleState.spellInputMode !== 'keyboard';
+      const bm = document.getElementById('spell-mode-bubble');
+      const km = document.getElementById('spell-mode-kbd');
+      if (bm) bm.className = `touch-btn px-2.5 py-1 rounded-lg font-black ${isBubble ? 'bg-sky-400 text-stone-950' : 'bg-transparent text-stone-300'}`;
+      if (km) km.className = `touch-btn px-2.5 py-1 rounded-lg font-black ${!isBubble ? 'bg-amber-400 text-stone-950' : 'bg-transparent text-stone-300'}`;
+      const dw = document.getElementById('spell-decoy-wrap');
+      if (dw) dw.classList.toggle('hidden', !isBubble);
+      const dc = document.getElementById('bt-bubble-decoys');
+      if (dc) dc.checked = Boolean(battleState.bubbleWithDecoys);
+
+      const kw = document.getElementById('spell-keyboard-wrap');
+      const bw = document.getElementById('spell-bubble-wrap');
+      if (kw) { kw.classList.toggle('hidden', isBubble); kw.classList.toggle('flex', !isBubble); }
+      if (bw) bw.classList.toggle('hidden', !isBubble);
+
+      if (isBubble) {
+        if (document.activeElement && document.activeElement.id === 'bt-spell-input') document.activeElement.blur();
+        renderBubbleSlots();
+        renderBubblePool();
+      } else if (battleState.mode === 'spell') {
+        const inp = document.getElementById('bt-spell-input');
+        if (inp) inp.focus();
+      }
+    }
+
+    function renderBubbleSlots() {
+      const slotsEl = document.getElementById('bt-bubble-slots');
+      if (!slotsEl) return;
+      const chars = battleState.bubbleTargetChars || [];
+      const wordsHtml = [];
+      let curWord = [];
+      let letterIdx = 0;
+
+      const flushWord = () => {
+        if (curWord.length) wordsHtml.push(`<div class="inline-flex flex-wrap justify-center gap-1.5">${curWord.join('')}</div>`);
+        curWord = [];
+      };
+
+      chars.forEach(ch => {
+        if (ch === ' ') { flushWord(); return; }
+        const idx = letterIdx++;
+        const pick = battleState.bubblePicks[idx];
+        if (pick) {
+          curWord.push(`<button type="button" onclick="returnBubbleSlot(${idx})" title="點擊退回泡泡" class="spell-slot touch-btn bg-gradient-to-b from-sky-300 to-sky-500 border-2 border-white text-stone-950 shadow">${escapeHtml(pick.ch)}</button>`);
+        } else {
+          const isNext = idx === battleState.bubblePicks.findIndex(p => !p);
+          curWord.push(`<span class="spell-slot bg-stone-800/90 border-2 ${isNext ? 'border-amber-300 text-amber-200' : 'border-dashed border-sky-400/50 text-sky-400/60'}">_</span>`);
+        }
+      });
+      flushWord();
+      slotsEl.innerHTML = wordsHtml.join('');
+
+      // 所有字母填滿後高亮「送出攻擊」按鈕提醒小朋友發招
+      const allFilled = battleState.bubblePicks.length > 0 && battleState.bubblePicks.every(Boolean);
+      const sb = document.getElementById('bt-bubble-submit');
+      if (sb) {
+        sb.className = `touch-btn px-4 py-2 rounded-xl border-2 border-stone-950 text-sm font-black ${allFilled ? 'bg-amber-300 text-stone-950 job-node-ready' : 'bg-emerald-400 text-stone-950'}`;
+      }
+    }
+
+    function renderBubblePool() {
+      const poolEl = document.getElementById('bt-bubble-pool');
+      if (!poolEl) return;
+      poolEl.innerHTML = (battleState.bubbles || []).map((b, i) => {
+        const bg = `radial-gradient(circle at 30% 28%, rgba(255,255,255,0.96) 0%, hsla(${b.hue}, 95%, 83%, 0.9) 34%, hsla(${b.hue}, 88%, 62%, 0.78) 74%, hsla(${b.hue}, 92%, 48%, 0.9) 100%)`;
+        return `<button type="button" data-bubble-idx="${i}" onclick="pickBubbleLetter(${i})" class="spell-bubble ${b.used ? 'used' : ''}" ${b.used ? 'disabled' : ''} style="background:${bg}; animation-duration:${b.dur}s; animation-delay:${b.delay}s;">${escapeHtml(b.ch)}</button>`;
+      }).join('');
+    }
+
+    function spawnBubbleBurst(btn, hue) {
+      const fx = document.getElementById('bt-bubble-fx');
+      const stage = document.getElementById('bt-bubble-stage');
+      if (!fx || !stage || !btn) return;
+      const sr = stage.getBoundingClientRect();
+      const br = btn.getBoundingClientRect();
+      const cx = br.left - sr.left + br.width / 2;
+      const cy = br.top - sr.top + br.height / 2;
+      for (let k = 0; k < 7; k++) {
+        const ang = (k / 7) * Math.PI * 2 + Math.random() * 0.4;
+        const dist = 26 + Math.random() * 20;
+        const dot = document.createElement('span');
+        dot.className = 'bubble-droplet';
+        dot.style.left = `${cx}px`;
+        dot.style.top = `${cy}px`;
+        dot.style.background = `hsla(${hue}, 95%, 78%, 0.95)`;
+        dot.style.setProperty('--bx', `${(Math.cos(ang) * dist).toFixed(1)}px`);
+        dot.style.setProperty('--by', `${(Math.sin(ang) * dist).toFixed(1)}px`);
+        fx.appendChild(dot);
+        setTimeout(() => dot.remove(), 450);
+      }
+    }
+
+    function pickBubbleLetter(idx, autoSilent = false) {
+      const b = battleState.bubbles && battleState.bubbles[idx];
+      if (!b || b.used) return;
+      const slotIdx = battleState.bubblePicks.findIndex(p => !p);
+      if (slotIdx === -1) {
+        if (!autoSilent) showToast('✨ 格子已填滿！點「⚔️ 送出攻擊」或點格子退回重排');
+        return;
+      }
+      b.used = true;
+      battleState.bubblePicks[slotIdx] = { bubbleId: b.id, ch: b.ch };
+      AudioEngine.playBubblePop(1 + slotIdx * 0.08);
+      const btn = document.querySelector(`[data-bubble-idx="${idx}"]`);
+      if (btn) {
+        spawnBubbleBurst(btn, b.hue);
+        btn.disabled = true;
+        btn.classList.add('popping');
+        setTimeout(() => {
+          btn.classList.remove('popping');
+          if (b.used) btn.classList.add('used');
+        }, 250);
+      }
+      renderBubbleSlots();
+    }
+
+    function returnBubbleSlot(slotIdx) {
+      const p = battleState.bubblePicks[slotIdx];
+      if (!p) return;
+      const bi = battleState.bubbles.findIndex(x => x.id === p.bubbleId);
+      if (bi >= 0) {
+        battleState.bubbles[bi].used = false;
+        const btn = document.querySelector(`[data-bubble-idx="${bi}"]`);
+        if (btn) { btn.disabled = false; btn.classList.remove('used', 'popping'); }
+      }
+      battleState.bubblePicks[slotIdx] = null;
+      AudioEngine.playSfx('click');
+      renderBubbleSlots();
+    }
+
+    function undoBubbleLetter() {
+      for (let i = battleState.bubblePicks.length - 1; i >= 0; i--) {
+        if (battleState.bubblePicks[i]) { returnBubbleSlot(i); return; }
+      }
+    }
+
+    function resetBubbleSpelling() {
+      battleState.bubblePicks = battleState.bubblePicks.map(() => null);
+      (battleState.bubbles || []).forEach(b => { b.used = false; });
+      AudioEngine.playSfx('wind_whoosh');
+      renderBubbleSlots();
+      renderBubblePool();
+    }
+
+    function shuffleBubbleSpelling() {
+      battleState.bubbles = shuffleArr(battleState.bubbles || []);
+      AudioEngine.playSfx('page_turn');
+      renderBubblePool();
+    }
+
+    function getBubbleSpelledWord() {
+      let out = '', li = 0;
+      for (const ch of (battleState.bubbleTargetChars || [])) {
+        if (ch === ' ') out += ' ';
+        else {
+          const p = battleState.bubblePicks[li++];
+          out += p ? p.ch : '';
+        }
+      }
+      return out.trim().toLowerCase();
+    }
+
     function submitSpelling() {
-      if (!battleState.active) return;
+      if (!battleState.active || !battleState.currentWord) return;
+      if (battleState.spellInputMode !== 'keyboard') {
+        if (!battleState.bubblePicks.every(Boolean)) {
+          showToast('🫧 還有空白格沒填滿喔！繼續戳泡泡吧');
+          return;
+        }
+        const got = getBubbleSpelledWord();
+        if (got === battleState.currentWord.en.trim().toLowerCase()) resolveHit(BATTLE_MODE_CONFIG.spell.dmgMul);
+        else {
+          showToast(`正確拼寫：${battleState.currentWord.en}`);
+          resolveMiss();
+        }
+        return;
+      }
       const val = (document.getElementById('bt-spell-input').value || '').trim().toLowerCase();
-      if (val === battleState.currentWord.en.toLowerCase()) resolveHit(BATTLE_MODE_CONFIG.spell.dmgMul);
+      if (val === battleState.currentWord.en.trim().toLowerCase()) resolveHit(BATTLE_MODE_CONFIG.spell.dmgMul);
       else { showToast(`正確拼寫：${battleState.currentWord.en}`); resolveMiss(); }
     }
     function renderUnscrambleUI() {
@@ -3738,6 +4191,23 @@
       } catch (e) {}
     }
     function showBattleHint() {
+      if (battleState.mode === 'spell' && battleState.spellInputMode !== 'keyboard' && battleState.currentWord) {
+        const targetLetters = getSpellTargetLetters();
+        const emptyIdx = battleState.bubblePicks.findIndex(p => !p);
+        if (emptyIdx >= 0 && targetLetters[emptyIdx]) {
+          const need = targetLetters[emptyIdx];
+          // 優先尋找非干擾的正確字母泡泡並自動幫小朋友戳開
+          let bi = battleState.bubbles.findIndex(b => !b.used && !b.isDecoy && b.ch === need);
+          if (bi < 0) bi = battleState.bubbles.findIndex(b => !b.used && b.ch === need);
+          if (bi >= 0) {
+            pickBubbleLetter(bi, true);
+            showToast(`💡 已幫你戳開提示字母「${need}」！`);
+            return;
+          }
+          showToast(`💡 下一格字母是「${need}」，點已填錯的格子可退回重選喔！`);
+          return;
+        }
+      }
       const txt = battleState.mode === 'unscramble' ? `開頭單字：${(battleState.currentSent || '').split(' ')[0]}` : `字首：${battleState.currentWord ? battleState.currentWord.en.slice(0, 2) : ''}…`;
       showToast(`💡 ${txt}`);
     }
@@ -4522,7 +4992,7 @@
       openStudioScreen, setStudioTab, setStudioCamera, testStudioPose, setAvatarProp, applyBodyPreset, randomizeAvatar, saveStudioAndExit,
       startNormalBattle, startCoopBattle, startBattle, selectBattleSkill, triggerDefendStance, togglePartnerInBattle,
       setBattleMode, answerChoice, submitSpelling, pickUnscrambleWord, clearUnscramble, submitUnscramble, speakCurrentQuestion, showBattleHint,
-      openBattleBag, useBattleItem, retreatBattle,
+      setSpellInputMode, pickBubbleLetter, returnBubbleSlot, undoBubbleLetter, resetBubbleSpelling, shuffleBubbleSpelling, toggleBubbleDecoys,
       openJobModal, renderJobModal, promoteToJob, resetJobBranch, setJobTreeFilter, selectJobTreeNode, applyJobVisualTheme,
       toggleJobTreeShowAll, previewJobIn3D, updateJobPreviewCard, JobPreview3D,
       openGearBoxModal, setGearBoxTab, renderGearBox, equipAccessoryFromBox,
