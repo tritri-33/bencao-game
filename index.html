@@ -233,6 +233,44 @@
         font-size: 1.25rem;
       }
     }
+    /* 怪物來襲警戒與發音閃避樣式 */
+    @keyframes enemyWarnPulse {
+      0%, 100% { border-color: #f43f5e; box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.72), inset 0 0 18px rgba(244, 63, 94, 0.3); }
+      50% { border-color: #fde047; box-shadow: 0 0 0 6px rgba(244, 63, 94, 0), inset 0 0 28px rgba(251, 146, 60, 0.42); }
+    }
+    .enemy-attacking {
+      animation: enemyWarnPulse 0.85s ease-in-out infinite;
+    }
+    @keyframes micRingPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.75); }
+      50% { box-shadow: 0 0 0 12px rgba(244, 63, 94, 0); }
+    }
+    .mic-btn-listening {
+      animation: micRingPulse 1.15s ease-out infinite;
+    }
+    @keyframes micBarBounce {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1.15); }
+    }
+    .mic-wave {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 24px;
+    }
+    .mic-wave span {
+      display: inline-block;
+      width: 5px;
+      height: 20px;
+      border-radius: 9999px;
+      background: #fb7185;
+      animation: micBarBounce 0.65s ease-in-out infinite;
+    }
+    .mic-wave span:nth-child(2) { animation-delay: 0.12s; background: #fde047; }
+    .mic-wave span:nth-child(3) { animation-delay: 0.24s; background: #38bdf8; }
+    .mic-wave span:nth-child(4) { animation-delay: 0.36s; background: #4ade80; }
+    .mic-wave span:nth-child(5) { animation-delay: 0.48s; background: #fb7185; }
   </style>
 </head>
 <body class="p-2 sm:p-3">
@@ -523,6 +561,7 @@
             <span id="battle-reward-badge" class="px-2 py-1 rounded-xl bg-emerald-500 border border-stone-950 font-black text-stone-950">🎁 經驗/物品 ×1</span>
           </div>
           <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" id="btn-enemy-atk-mode" onclick="cycleEnemyAttackMode()" class="touch-btn px-2.5 py-1 rounded-xl bg-rose-700 border border-stone-950 font-black text-white">🎙️ 敵攻：每2招+答錯</button>
             <button type="button" onclick="togglePartnerInBattle()" class="touch-btn px-2.5 py-1 rounded-xl bg-purple-600 border border-stone-950 font-black text-white">👥 召喚夥伴同框</button>
             <button type="button" onclick="AudioEngine.nextRandomBattle()" class="touch-btn px-2.5 py-1 rounded-xl bg-indigo-600 border border-stone-950 font-black text-white">🔀 換戰曲</button>
             <button type="button" onclick="openStudioScreen(true)" class="touch-btn px-2.5 py-1 rounded-xl bg-fuchsia-600 border border-stone-950 font-black text-white">👤 換造型</button>
@@ -561,6 +600,10 @@
             <div class="w-full h-3 rounded-full bg-stone-800 overflow-hidden">
               <div id="bt-opp-hp-bar" class="h-full bg-gradient-to-r from-rose-600 to-orange-400 transition-all duration-300" style="width: 100%;"></div>
             </div>
+            <div class="flex items-center justify-between gap-2 text-[10px] font-black">
+              <span id="bt-enemy-charge-text" class="text-orange-300 truncate">⚡ 怪物蓄力：○○ (0/2)</span>
+              <button type="button" id="btn-force-enemy-atk" onclick="forceTriggerEnemyAttack()" class="touch-btn px-1.5 py-0.5 rounded bg-rose-600/90 border border-rose-200/70 text-[9px] font-black text-white shrink-0">👹 立即接招閃避</button>
+            </div>
             <div id="bt-partner-status" class="text-[10px] font-bold text-amber-200 truncate">⚡ 夥伴狀態：單人出戰中（點「召喚夥伴同框」可並肩 3D 展示）</div>
           </div>
         </div>
@@ -570,6 +613,9 @@
           <canvas id="battle-canvas" class="pixel-canvas"></canvas>
           <div id="battle-float-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
           <div id="bt-name-tags" class="absolute top-2 left-2 right-2 flex justify-between pointer-events-none text-[10px] font-black"></div>
+          <div id="bt-enemy-alert" class="hidden absolute bottom-2 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-rose-600/95 border-2 border-yellow-300 text-xs font-black text-white shadow-lg whitespace-nowrap pointer-events-none">
+            ⚠️ 怪物發動攻擊！唸出英文閃避！
+          </div>
         </div>
 
         <!-- 招式與防禦列 -->
@@ -580,6 +626,7 @@
 
         <!-- 題目與作答面板 -->
         <div class="rounded-2xl bg-stone-950/90 border-2 border-amber-400/70 p-3 space-y-2.5">
+          <div id="battle-normal-qa" class="space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex gap-1.5 flex-wrap text-[11px]">
               <button type="button" onclick="setBattleMode('word')" id="bmode-word" class="touch-btn px-2.5 py-1 rounded-xl bg-amber-400 text-stone-950 font-black">單字選擇 ×1</button>
@@ -650,6 +697,58 @@
             <div class="flex gap-2 justify-end">
               <button type="button" onclick="clearUnscramble()" class="touch-btn px-3 py-1.5 rounded-xl bg-stone-700 text-white text-xs font-black">↺ 重排</button>
               <button type="button" onclick="submitUnscramble()" class="touch-btn px-4 py-1.5 rounded-xl bg-emerald-400 border-2 border-stone-950 text-stone-950 text-xs font-black">⚔️ 送出句子</button>
+            </div>
+          </div>
+          </div>
+
+          <!-- 怪物攻擊事件：英語發音閃避練習面板 -->
+          <div id="battle-pronounce-area" class="hidden rounded-2xl bg-gradient-to-b from-rose-950/90 to-stone-950/95 border-2 border-rose-400 p-3 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div id="pr-title-badge" class="px-2.5 py-1 rounded-full bg-rose-600 border border-yellow-300 text-xs font-black text-white">
+                ⚠️ 怪物發動攻擊！唸出英文閃避！
+              </div>
+              <div class="flex items-center gap-1.5 text-[11px] flex-wrap">
+                <div class="inline-flex rounded-xl bg-stone-900 border border-rose-400/60 p-0.5 gap-1">
+                  <button type="button" id="pr-type-word" onclick="setPronounceTargetType('word')" class="touch-btn px-2 py-0.5 rounded-lg bg-amber-400 text-stone-950 font-black">單字</button>
+                  <button type="button" id="pr-type-sent" onclick="setPronounceTargetType('sent')" class="touch-btn px-2 py-0.5 rounded-lg bg-transparent text-stone-300 font-black">句子</button>
+                </div>
+                <button type="button" onclick="speakPronounceTarget(0.9)" class="touch-btn px-2.5 py-1 rounded-xl bg-sky-600 text-white font-black">🔊 聽示範</button>
+                <button type="button" onclick="speakPronounceTarget(0.6)" class="touch-btn px-2.5 py-1 rounded-xl bg-indigo-600 text-white font-black">🐢 慢速</button>
+              </div>
+            </div>
+
+            <div class="text-center space-y-1 py-1">
+              <div id="pr-reason-text" class="text-[11px] font-bold text-amber-200">唸對就能帥氣閃避攻擊（0 傷害＋0.5 MP），唸錯會被擊中扣 HP！</div>
+              <div id="pr-target-text" class="text-2xl sm:text-3xl font-black text-yellow-200 break-words tracking-wide">beach</div>
+              <div id="pr-target-sub" class="text-xs font-bold text-rose-200">海灘</div>
+            </div>
+
+            <!-- 收音狀態與麥克風按鈕 -->
+            <div class="flex flex-col items-center gap-2">
+              <button type="button" id="btn-pr-mic" onclick="togglePronounceMic()" class="touch-btn px-6 py-3 rounded-2xl bg-gradient-to-r from-rose-500 to-orange-500 border-2 border-yellow-200 text-sm sm:text-base font-black text-white shadow-lg">
+                🎙️ 點擊開始唸英文閃避
+              </button>
+              <div id="pr-wave-wrap" class="hidden items-center gap-2 text-xs font-black text-amber-200">
+                <div class="mic-wave"><span></span><span></span><span></span><span></span><span></span></div>
+                <span>正在聆聽發音…請大聲唸出來</span>
+              </div>
+              <div id="pr-status-text" class="text-xs font-bold text-sky-200 text-center"></div>
+            </div>
+
+            <!-- 辨識結果與逐字比對 -->
+            <div id="pr-feedback-box" class="hidden rounded-xl bg-stone-900/95 border border-stone-600 p-2.5 text-center space-y-1.5 text-xs"></div>
+
+            <!-- 預覽環境或無麥克風裝置的友善備援操作 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-rose-400/30 text-[11px]">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-stone-300 font-bold">無麥克風模擬：</span>
+                <button type="button" id="btn-pr-sim-ok" onclick="simulatePronounceResult(true)" class="touch-btn px-2.5 py-1 rounded-xl bg-emerald-600 border border-emerald-300/70 text-white font-black">✅ 模擬唸對閃避</button>
+                <button type="button" id="btn-pr-sim-fail" onclick="simulatePronounceResult(false)" class="touch-btn px-2.5 py-1 rounded-xl bg-rose-800 border border-rose-400/70 text-rose-100 font-black">❌ 模擬唸錯受擊</button>
+              </div>
+              <div class="flex gap-1.5">
+                <button type="button" id="btn-pr-giveup" onclick="giveUpEnemyDodge()" class="touch-btn px-2.5 py-1 rounded-xl bg-stone-700 text-stone-200 font-black">直接承受攻擊</button>
+                <button type="button" id="btn-pr-continue" onclick="continueAfterEnemyAttack()" class="hidden touch-btn px-3.5 py-1 rounded-xl bg-amber-400 border border-stone-950 text-stone-950 font-black">▶ 繼續戰鬥</button>
+              </div>
             </div>
           </div>
         </div>
@@ -1427,6 +1526,17 @@
       if (exp < 1000) return 1000;
       return 5000;
     }
+    function getJobLineageSet(jobId) {
+      const set = new Set();
+      let cur = jobId;
+      let guard = 0;
+      while (cur && JOBS[cur] && guard < 10) {
+        set.add(cur);
+        cur = JOBS[cur].parent;
+        guard++;
+      }
+      return set;
+    }
 
     // -------------------------------------------------------------------
     // 4. 技能庫、百寶店 15 道具、6職業×20階武器與盾牌（共240件）
@@ -2017,13 +2127,21 @@
       options: [], unscramblePick: [], isAnimating: false,
       spellInputMode: safeLSGet('bencao_spell_mode') || 'bubble',
       bubbleWithDecoys: safeLSGet('bencao_bubble_decoys') !== '0',
-      bubbleTargetChars: [], bubblePicks: [], bubbles: []
+      bubbleTargetChars: [], bubblePicks: [], bubbles: [],
+      enemyAttackMode: ['both2','both1','miss'].includes(safeLSGet('bencao_enemy_atk_mode')) ? safeLSGet('bencao_enemy_atk_mode') : 'both2',
+      enemyCharge: 0, enemyChargeMax: 2,
+      enemyAttackActive: false, enemyAttackResolved: false, enemyAttackReason: 'charge',
+      enemyAttackTargetType: 'word', enemyAttackTargetText: '', enemyAttackTargetZh: '',
+      lastAskedWord: null, lastAskedSent: null, isListeningSpeech: false
     };
+    let pronounceRec = null;
+    let enemyAttackAutoTimer = null;
+    let _heartbeatTimer = null;
     let stageQuizState = { stage: null, idx: 0, score: 0, cur: null, opts: [] };
     let examState = { turn: 'Chun', scoreChun: 0, scoreYuyu: 0, currentWord: null, options: [] };
-    let _heartbeatTimer = null;
-
-    function getPartnerName(n) { return (n || currentUser) === 'Chun' ? 'Yuyu' : 'Chun'; }
+    function getPartnerName() {
+      return currentUser === 'Yuyu' ? 'Chun' : 'Yuyu';
+    }
     function isPartnerOnline() {
       const p = getPartnerName();
       return Boolean(coopBossState.activePlayers && (Date.now() - Number(coopBossState.activePlayers[p] || 0) < 45000));
@@ -2882,6 +3000,16 @@
       } else if (pose === 'hurt') {
         u.bodyPivot.rotation.x = -0.3;
         u.bodyPivot.position.x = Math.sin(t * 36) * 0.08;
+      } else if (pose === 'dodge') {
+        // 後躍側閃怪物攻擊（往自身後方 -Z 跳開並輕盈騰空）
+        u.bodyPivot.position.z = -0.9;
+        u.bodyPivot.position.y = 0.42 + Math.abs(Math.sin(t * 10)) * 0.24;
+        u.bodyPivot.rotation.x = -0.22;
+        u.bodyPivot.rotation.z = 0.22;
+        u.leftArm.rotation.set(-0.9, 0, 0.55);
+        u.rightArm.rotation.set(-0.4, 0, -0.55);
+        u.leftLeg.rotation.x = 0.55;
+        u.rightLeg.rotation.x = -0.45;
       } else if (pose === 'jump') {
         u.bodyPivot.position.y = Math.abs(Math.sin(t * 6.5)) * 0.55;
         u.rightArm.rotation.x = -2.2; u.leftArm.rotation.x = -2.2;
@@ -2993,8 +3121,9 @@
     })();
 
     const Battle3D = (() => {
-      let renderer = null, scene = null, camera = null, heroA = null, heroB = null, monster = null, windmill = null, snowParts = [];
+      let renderer = null, scene = null, camera = null, heroA = null, heroB = null, monster = null, monsterWarnRing = null, windmill = null, snowParts = [];
       let raf = null, animT = 0, aPoseUntil = 0, aPose = 'idle', bPoseUntil = 0, bPose = 'idle';
+      let mPose = 'idle', mPoseUntil = 0, mPoseStart = 0;
 
       function init() {
         const canvas = document.getElementById('battle-canvas');
@@ -3015,7 +3144,36 @@
             animT += 0.016;
             if (heroA) { heroA.userData.pose = Date.now() < aPoseUntil ? aPose : 'idle'; animateHeroRig(heroA, animT); }
             if (heroB) { heroB.userData.pose = Date.now() < bPoseUntil ? bPose : 'idle'; animateHeroRig(heroB, animT + 1.2); }
-            if (monster) monster.position.y = Math.sin(animT * 2.5) * 0.08;
+            if (monster) {
+              const now = Date.now();
+              const activeMPose = now < mPoseUntil ? mPose : 'idle';
+              if (activeMPose === 'charge') {
+                monster.position.set(2.9 + Math.sin(animT * 26) * 0.06, Math.abs(Math.sin(animT * 8)) * 0.14, 0.2);
+                monster.rotation.set(0, -0.7, Math.sin(animT * 20) * 0.06);
+                monster.scale.setScalar(1.06 + Math.sin(animT * 10) * 0.05);
+                if (monsterWarnRing) {
+                  monsterWarnRing.visible = true;
+                  monsterWarnRing.scale.setScalar(1.0 + Math.sin(animT * 9) * 0.18);
+                }
+              } else if (activeMPose === 'attack') {
+                const p = Math.min(1, Math.max(0, (now - mPoseStart) / 680));
+                const lunge = Math.sin(p * Math.PI);
+                monster.position.set(2.7 - lunge * 3.1, lunge * 0.45, 0.2 + lunge * 0.35);
+                monster.rotation.set(0, -0.7, lunge * 0.32);
+                monster.scale.setScalar(1.0 + lunge * 0.15);
+                if (monsterWarnRing) monsterWarnRing.visible = false;
+              } else if (activeMPose === 'hurt') {
+                monster.position.set(2.95 + Math.sin(animT * 38) * 0.1, 0.08, 0.2);
+                monster.rotation.set(0, -0.7, -0.22);
+                monster.scale.setScalar(0.95);
+                if (monsterWarnRing) monsterWarnRing.visible = false;
+              } else {
+                monster.position.set(2.7, Math.sin(animT * 2.5) * 0.08, 0.2);
+                monster.rotation.set(0, -0.7, 0);
+                monster.scale.setScalar(1);
+                if (monsterWarnRing) monsterWarnRing.visible = false;
+              }
+            }
             if (windmill) windmill.rotation.z += 0.025;
             snowParts.forEach(p => { p.position.y -= 0.03; if (p.position.y < 0) p.position.y = 6.5; });
             renderer.render(scene, camera);
@@ -3104,14 +3262,26 @@
         monster = buildVoxelMonster(battleState.enemyName, battleState.isBoss || battleState.isCoop);
         placeMesh(monster, 2.7, 0, 0.2, 0, -0.7, 0);
         scene.add(monster);
+        monsterWarnRing = new THREE.Mesh(
+          new THREE.TorusGeometry(1.15, 0.08, 8, 24),
+          new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.85 })
+        );
+        placeMesh(monsterWarnRing, 2.7, 0.08, 0.2, Math.PI / 2, 0, 0);
+        monsterWarnRing.visible = false;
+        scene.add(monsterWarnRing);
       }
 
       function triggerPose(who, p, ms = 900) {
         if (who === 'A') { aPose = p; aPoseUntil = Date.now() + ms; }
         else { bPose = p; bPoseUntil = Date.now() + ms; }
       }
+      function triggerMonsterPose(p, ms = 850) {
+        mPose = p;
+        mPoseStart = Date.now();
+        mPoseUntil = p === 'idle' ? 0 : (mPoseStart + ms);
+      }
       function resize() { if (renderer && camera) safeResizeRenderer(renderer, camera, document.getElementById('battle-canvas')); }
-      return { init, rebuildScene, triggerPose, resize };
+      return { init, rebuildScene, triggerPose, triggerMonsterPose, resize };
     })();
 
     const Exam3D = (() => {
@@ -3748,9 +3918,12 @@
     }
 
     function startBattle(opts) {
+      stopPronounceRecognition();
+      if (enemyAttackAutoTimer) { clearTimeout(enemyAttackAutoTimer); enemyAttackAutoTimer = null; }
       const r = opts.region || HERB_REGIONS[0];
       const maxHp = getPlayerMaxHP();
       const oppHp = Number(opts.oppHP || 10);
+      const atkMode = ['both2','both1','miss'].includes(safeLSGet('bencao_enemy_atk_mode')) ? safeLSGet('bencao_enemy_atk_mode') : 'both2';
       battleState = {
         active: true, isCoop: Boolean(opts.isCoop), isBoss: Boolean(opts.isBoss),
         forceShowPartner: false, mode: 'word', modeHits: { word: 0, unscramble: 0, spell: 0 },
@@ -3761,8 +3934,13 @@
         options: [], unscramblePick: [], isAnimating: false,
         spellInputMode: safeLSGet('bencao_spell_mode') || 'bubble',
         bubbleWithDecoys: safeLSGet('bencao_bubble_decoys') !== '0',
-        bubbleTargetChars: [], bubblePicks: [], bubbles: []
+        bubbleTargetChars: [], bubblePicks: [], bubbles: [],
+        enemyAttackMode: atkMode, enemyCharge: 0, enemyChargeMax: atkMode === 'both1' ? 1 : 2,
+        enemyAttackActive: false, enemyAttackResolved: false, enemyAttackReason: 'charge',
+        enemyAttackTargetType: 'word', enemyAttackTargetText: '', enemyAttackTargetZh: '',
+        lastAskedWord: null, lastAskedSent: null, isListeningSpeech: false
       };
+      resetEnemyAttackVisuals();
       hideAllScreens();
       document.getElementById('screen-battle').classList.remove('hidden');
       document.getElementById('battle-region-badge').textContent = `${r.icon} ${r.name}`;
@@ -3804,6 +3982,32 @@
       document.getElementById('bt-mp-bar').style.width = `${Math.max(0, Math.min(100, (battleState.playerMP / battleState.playerMaxMP) * 100))}%`;
       document.getElementById('bt-opp-hp-text').textContent = `HP ${Math.max(0, battleState.oppHP).toFixed(1)}/${battleState.oppMaxHP.toFixed(1)}`;
       document.getElementById('bt-opp-hp-bar').style.width = `${Math.max(0, Math.min(100, (battleState.oppHP / battleState.oppMaxHP) * 100))}%`;
+      const modeBtn = document.getElementById('btn-enemy-atk-mode');
+      if (modeBtn) {
+        const mLabel = battleState.enemyAttackMode === 'both1'
+          ? '🎙️ 敵攻：每招必攻'
+          : (battleState.enemyAttackMode === 'miss' ? '🎙️ 敵攻：僅答錯攻擊' : '🎙️ 敵攻：每2招+答錯');
+        modeBtn.textContent = mLabel;
+      }
+      const chEl = document.getElementById('bt-enemy-charge-text');
+      if (chEl) {
+        if (battleState.enemyAttackActive) {
+          chEl.textContent = '🔥 怪物正在攻擊！唸出英文閃避！';
+          chEl.className = 'text-rose-300 truncate animate-pulse';
+        } else if (battleState.enemyAttackMode === 'miss') {
+          chEl.textContent = '🛡️ 敵攻模式：答錯時發動攻擊';
+          chEl.className = 'text-sky-300 truncate';
+        } else {
+          const maxC = Math.max(1, Number(battleState.enemyChargeMax || 2));
+          const curC = Math.max(0, Math.min(maxC, Number(battleState.enemyCharge || 0)));
+          const dots = '●'.repeat(curC) + '○'.repeat(Math.max(0, maxC - curC));
+          const warn = curC >= maxC - 1 ? ' ⚠️下招必攻!' : '';
+          chEl.textContent = `⚡ 怪物蓄力：${dots} (${curC}/${maxC})${warn}`;
+          chEl.className = curC >= maxC - 1 ? 'text-yellow-300 truncate' : 'text-orange-300 truncate';
+        }
+      }
+      const fBtn = document.getElementById('btn-force-enemy-atk');
+      if (fBtn) fBtn.classList.toggle('hidden', Boolean(battleState.enemyAttackActive || battleState.oppHP <= 0));
       const ps = document.getElementById('bt-partner-status');
       if (ps) ps.textContent = shouldShowCoopPartner() ? `🤝 夥伴 ${getPartnerName()} 已並肩同台 3D 出戰！` : '⚡ 單人出戰中（點上方「召喚夥伴同框」可立即並肩顯示）';
     }
@@ -3851,6 +4055,7 @@
     }
 
     function setBattleMode(m) {
+      if (battleState.enemyAttackActive) { showToast('⚠️ 請先唸出英文閃避怪物攻擊再切換模式喔！'); return; }
       battleState.mode = m;
       ['word','unscramble','spell'].forEach(k => {
         const b = document.getElementById(`bmode-${k}`);
@@ -3910,12 +4115,12 @@
     }
 
     function answerChoice(idx) {
-      if (!battleState.active || !battleState.currentWord) return;
+      if (!battleState.active || battleState.enemyAttackActive || battleState.isAnimating || !battleState.currentWord) return;
       const picked = battleState.options[idx];
       if (picked && picked.en === battleState.currentWord.en) {
         resolveHit(BATTLE_MODE_CONFIG.word.dmgMul);
       } else {
-        showToast(`正確答案：${battleState.currentWord.zh}`);
+        showToast(`正確答案：${battleState.currentWord.zh}｜快唸英文閃避反擊！`);
         resolveMiss();
       }
     }
@@ -4142,7 +4347,7 @@
     }
 
     function submitSpelling() {
-      if (!battleState.active || !battleState.currentWord) return;
+      if (!battleState.active || battleState.enemyAttackActive || battleState.isAnimating || !battleState.currentWord) return;
       if (battleState.spellInputMode !== 'keyboard') {
         if (!battleState.bubblePicks.every(Boolean)) {
           showToast('🫧 還有空白格沒填滿喔！繼續戳泡泡吧');
@@ -4151,14 +4356,14 @@
         const got = getBubbleSpelledWord();
         if (got === battleState.currentWord.en.trim().toLowerCase()) resolveHit(BATTLE_MODE_CONFIG.spell.dmgMul);
         else {
-          showToast(`正確拼寫：${battleState.currentWord.en}`);
+          showToast(`正確拼寫：${battleState.currentWord.en}｜快唸英文閃避反擊！`);
           resolveMiss();
         }
         return;
       }
       const val = (document.getElementById('bt-spell-input').value || '').trim().toLowerCase();
       if (val === battleState.currentWord.en.trim().toLowerCase()) resolveHit(BATTLE_MODE_CONFIG.spell.dmgMul);
-      else { showToast(`正確拼寫：${battleState.currentWord.en}`); resolveMiss(); }
+      else { showToast(`正確拼寫：${battleState.currentWord.en}｜快唸英文閃避反擊！`); resolveMiss(); }
     }
     function renderUnscrambleUI() {
       document.getElementById('bt-unscramble-picked').innerHTML = battleState.unscramblePick.length
@@ -4177,10 +4382,11 @@
       renderUnscrambleUI();
     }
     function submitUnscramble() {
+      if (!battleState.active || battleState.enemyAttackActive || battleState.isAnimating) return;
       const target = (battleState.currentSent || '').replace(/[.?!,]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
       const got = battleState.unscramblePick.join(' ').toLowerCase().trim();
       if (got === target) resolveHit(BATTLE_MODE_CONFIG.unscramble.dmgMul);
-      else { showToast(`正確句子：${battleState.currentSent}`); resolveMiss(); }
+      else { showToast(`正確句子：${battleState.currentSent}｜快唸句子閃避反擊！`); resolveMiss(); }
     }
     function speakCurrentQuestion() {
       try {
@@ -4213,7 +4419,9 @@
     }
 
     function resolveHit(modeMul) {
-      if (!battleState.active) return;
+      if (!battleState.active || battleState.enemyAttackActive || battleState.isAnimating) return;
+      battleState.lastAskedWord = battleState.currentWord;
+      battleState.lastAskedSent = battleState.currentSent;
       if (!battleState.modeHits) battleState.modeHits = { word: 0, unscramble: 0, spell: 0 };
       battleState.modeHits[battleState.mode] = (battleState.modeHits[battleState.mode] || 0) + 1;
       const skills = getAvailableSkills();
@@ -4228,7 +4436,9 @@
       if (sk.heal) battleState.playerHP = Math.min(battleState.playerMaxHP, battleState.playerHP + sk.heal);
       if (j.branch === 'healer') battleState.playerHP = Math.min(battleState.playerMaxHP, battleState.playerHP + 0.5);
       if (sk.shield) battleState.shield = 1;
+      if (battleState.enemyAttackMode !== 'miss') battleState.enemyCharge = (battleState.enemyCharge || 0) + 1;
       Battle3D.triggerPose('A', sk.pose || 'attack', 950);
+      Battle3D.triggerMonsterPose('hurt', 480);
       if (shouldShowCoopPartner()) Battle3D.triggerPose('B', 'attack', 800);
       AudioEngine.playRandomHitSfx();
       spawnFloat(`${sk.icon} -${dmg}`, '#fde047', '68%');
@@ -4237,33 +4447,465 @@
       }
       renderSkillBar(); updateBattleHUD();
       if (battleState.oppHP <= 0) setTimeout(finishBattleVictory, 450);
-      else nextBattleQuestion();
+      else if (battleState.enemyAttackMode !== 'miss' && battleState.enemyCharge >= battleState.enemyChargeMax) {
+        battleState.isAnimating = true;
+        spawnFloat('⚠️ 敵方蓄力已滿！', '#fb7185', '68%');
+        setTimeout(() => {
+          battleState.isAnimating = false;
+          if (battleState.active && battleState.oppHP > 0) triggerEnemyAttack('charge');
+        }, 560);
+      } else {
+        nextBattleQuestion();
+      }
     }
 
     function resolveMiss() {
+      if (!battleState.active || battleState.enemyAttackActive) return;
+      battleState.lastAskedWord = battleState.currentWord;
+      battleState.lastAskedSent = battleState.currentSent;
       battleState.combo = 0;
-      const sh = getShieldById(userData.equipped && userData.equipped.shieldId);
-      const j = getJobInfo(userData.jobId);
-      if (battleState.shield > 0) {
-        battleState.shield = 0;
-        AudioEngine.playSfx('shield_clang');
-        spawnFloat('🛡️ 格擋免傷!', '#38bdf8', '28%');
-      } else {
-        let taken = 1.6 * (1 - Math.min(0.65, (sh ? sh.def : 0) + (j.branch === 'tank' ? 0.15 : 0)));
-        taken = Number(Math.max(0.4, taken).toFixed(1));
-        battleState.playerHP = Math.max(0, battleState.playerHP - taken);
-        Battle3D.triggerPose('A', 'hurt', 650);
-        AudioEngine.playSfx('hurt_thud');
-        spawnFloat(`-${taken} HP`, '#fb7185', '28%');
-      }
+      triggerEnemyAttack('miss');
+    }
+
+    // -------------------------------------------------------------------
+    // 怪物攻擊事件 & 英語發音閃避練習系統（Web Speech API + 智慧比對 + 3D閃避）
+    // -------------------------------------------------------------------
+    function cycleEnemyAttackMode() {
+      const order = ['both2', 'both1', 'miss'];
+      const curIdx = order.indexOf(battleState.enemyAttackMode);
+      const next = order[(curIdx + 1) % order.length];
+      battleState.enemyAttackMode = next;
+      battleState.enemyChargeMax = next === 'both1' ? 1 : 2;
+      battleState.enemyCharge = Math.min(battleState.enemyCharge || 0, battleState.enemyChargeMax - 1);
+      safeLSSet('bencao_enemy_atk_mode', next);
       updateBattleHUD();
-      if (battleState.playerHP <= 0) {
-        showMsg('💫 暫時撤退', '生命值耗盡，已返回休整。裝備更強盾牌或提升職業再戰吧！');
-        goHomeMap();
-      } else nextBattleQuestion();
+      const msg = next === 'both1' ? '每招必攻（高強度口說閃避！）' : (next === 'miss' ? '僅答錯時發動攻擊' : '每 2 招蓄力＋答錯攻擊');
+      showToast(`🎙️ 怪物攻擊頻率已切換為：${msg}`);
+    }
+
+    function forceTriggerEnemyAttack() {
+      if (!battleState.active || battleState.oppHP <= 0 || battleState.enemyAttackActive) return;
+      battleState.lastAskedWord = battleState.currentWord;
+      battleState.lastAskedSent = battleState.currentSent;
+      triggerEnemyAttack('manual');
+    }
+
+    function resetEnemyAttackVisuals() {
+      const wrap = document.getElementById('battle-stage-wrap');
+      if (wrap) wrap.classList.remove('enemy-attacking');
+      const alertEl = document.getElementById('bt-enemy-alert');
+      if (alertEl) alertEl.classList.add('hidden');
+      const nqa = document.getElementById('battle-normal-qa');
+      if (nqa) nqa.classList.remove('hidden');
+      const pa = document.getElementById('battle-pronounce-area');
+      if (pa) pa.classList.add('hidden');
+      const fb = document.getElementById('pr-feedback-box');
+      if (fb) { fb.classList.add('hidden'); fb.innerHTML = ''; }
+      const cb = document.getElementById('btn-pr-continue');
+      if (cb) cb.classList.add('hidden');
+      const gu = document.getElementById('btn-pr-giveup');
+      if (gu) gu.classList.remove('hidden');
+      const micBtn = document.getElementById('btn-pr-mic');
+      if (micBtn) {
+        micBtn.disabled = false;
+        micBtn.classList.remove('mic-btn-listening');
+        micBtn.textContent = '🎙️ 點擊開始唸英文閃避';
+      }
+      const ww = document.getElementById('pr-wave-wrap');
+      if (ww) { ww.classList.add('hidden'); ww.classList.remove('flex'); }
+    }
+
+    function stopPronounceRecognition() {
+      battleState.isListeningSpeech = false;
+      if (pronounceRec) {
+        try { pronounceRec.onresult = null; pronounceRec.onerror = null; pronounceRec.onend = null; pronounceRec.abort(); } catch (e) {}
+        pronounceRec = null;
+      }
+      const micBtn = document.getElementById('btn-pr-mic');
+      if (micBtn) micBtn.classList.remove('mic-btn-listening');
+      const ww = document.getElementById('pr-wave-wrap');
+      if (ww) { ww.classList.add('hidden'); ww.classList.remove('flex'); }
+    }
+
+    function pickPronounceTarget(type) {
+      const pool = getActivePool();
+      if (type === 'sent' && pool.sents.length) {
+        const s = (battleState.enemyAttackReason === 'miss' && battleState.lastAskedSent && battleState.mode === 'unscramble')
+          ? battleState.lastAskedSent
+          : pool.sents[Math.floor(Math.random() * pool.sents.length)];
+        battleState.enemyAttackTargetType = 'sent';
+        battleState.enemyAttackTargetText = s;
+        battleState.enemyAttackTargetZh = '請完整唸出這句英文來閃避攻擊！';
+      } else {
+        const w = (battleState.lastAskedWord && battleState.lastAskedWord.en)
+          ? battleState.lastAskedWord
+          : (pool.words[Math.floor(Math.random() * pool.words.length)] || { en: 'beach', zh: '海灘' });
+        battleState.enemyAttackTargetType = 'word';
+        battleState.enemyAttackTargetText = w.en;
+        battleState.enemyAttackTargetZh = `${w.zh}${w.ph ? `（拼讀：${w.ph}）` : ''}`;
+      }
+      const tw = document.getElementById('pr-type-word');
+      const ts = document.getElementById('pr-type-sent');
+      if (tw) tw.className = `touch-btn px-2 py-0.5 rounded-lg font-black ${battleState.enemyAttackTargetType === 'word' ? 'bg-amber-400 text-stone-950' : 'bg-transparent text-stone-300'}`;
+      if (ts) ts.className = `touch-btn px-2 py-0.5 rounded-lg font-black ${battleState.enemyAttackTargetType === 'sent' ? 'bg-amber-400 text-stone-950' : 'bg-transparent text-stone-300'}`;
+      const tt = document.getElementById('pr-target-text');
+      const sub = document.getElementById('pr-target-sub');
+      if (tt) tt.textContent = battleState.enemyAttackTargetText;
+      if (sub) sub.textContent = battleState.enemyAttackTargetZh;
+    }
+
+    function setPronounceTargetType(type) {
+      if (!battleState.enemyAttackActive || battleState.enemyAttackResolved) return;
+      stopPronounceRecognition();
+      const pool = getActivePool();
+      if (type === 'sent' && !pool.sents.length) {
+        showToast('此單元目前沒有句子，維持單字發音閃避！');
+        return;
+      }
+      if (type === 'word') {
+        const w = battleState.lastAskedWord || pool.words[Math.floor(Math.random() * pool.words.length)];
+        battleState.enemyAttackTargetType = 'word';
+        battleState.enemyAttackTargetText = w.en;
+        battleState.enemyAttackTargetZh = `${w.zh}${w.ph ? `（拼讀：${w.ph}）` : ''}`;
+        const tw = document.getElementById('pr-type-word');
+        const ts = document.getElementById('pr-type-sent');
+        if (tw) tw.className = 'touch-btn px-2 py-0.5 rounded-lg font-black bg-amber-400 text-stone-950';
+        if (ts) ts.className = 'touch-btn px-2 py-0.5 rounded-lg font-black bg-transparent text-stone-300';
+        document.getElementById('pr-target-text').textContent = battleState.enemyAttackTargetText;
+        document.getElementById('pr-target-sub').textContent = battleState.enemyAttackTargetZh;
+      } else {
+        pickPronounceTarget('sent');
+      }
+      const st = document.getElementById('pr-status-text');
+      if (st) st.textContent = '已切換題目，準備好就點擊麥克風唸出來！';
+    }
+
+    function triggerEnemyAttack(reason = 'charge') {
+      if (!battleState.active || battleState.oppHP <= 0) return;
+      stopPronounceRecognition();
+      if (enemyAttackAutoTimer) { clearTimeout(enemyAttackAutoTimer); enemyAttackAutoTimer = null; }
+      battleState.enemyAttackActive = true;
+      battleState.enemyAttackResolved = false;
+      battleState.enemyAttackReason = reason;
+      battleState.enemyCharge = 0;
+
+      const wrap = document.getElementById('battle-stage-wrap');
+      if (wrap) wrap.classList.add('enemy-attacking');
+      const alertEl = document.getElementById('bt-enemy-alert');
+      if (alertEl) {
+        alertEl.textContent = `⚠️ ${battleState.enemyName} 發動攻擊！唸出英文閃避！`;
+        alertEl.classList.remove('hidden');
+      }
+      const nqa = document.getElementById('battle-normal-qa');
+      if (nqa) nqa.classList.add('hidden');
+      const pa = document.getElementById('battle-pronounce-area');
+      if (pa) pa.classList.remove('hidden');
+      const fb = document.getElementById('pr-feedback-box');
+      if (fb) { fb.classList.add('hidden'); fb.innerHTML = ''; }
+      const cb = document.getElementById('btn-pr-continue');
+      if (cb) cb.classList.add('hidden');
+      const gu = document.getElementById('btn-pr-giveup');
+      if (gu) gu.classList.remove('hidden');
+      const micBtn = document.getElementById('btn-pr-mic');
+      if (micBtn) {
+        micBtn.disabled = false;
+        micBtn.textContent = '🎙️ 點擊開始唸英文閃避';
+      }
+
+      const pool = getActivePool();
+      const useSent = battleState.mode === 'unscramble' && pool.sents.length > 0;
+      pickPronounceTarget(useSent ? 'sent' : 'word');
+
+      const title = document.getElementById('pr-title-badge');
+      if (title) {
+        title.textContent = reason === 'miss'
+          ? `⚠️ 答錯了！${battleState.enemyName} 趁機反擊！`
+          : (reason === 'manual' ? `⚔️ 練習接招！${battleState.enemyName} 發動攻擊！` : `🔥 蓄力已滿！${battleState.enemyName} 發動攻擊！`);
+      }
+      const st = document.getElementById('pr-status-text');
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (st) {
+        st.textContent = SR
+          ? '先聽示範或直接點麥克風唸出上方英文！（唸對閃避不扣 HP）'
+          : '⚠️ 目前預覽環境不支援麥克風辨識，可用「🔊 聽示範」跟著唸再點下方模擬按鈕測試閃避！';
+      }
+
+      AudioEngine.playSfx('dragon_roar');
+      Battle3D.triggerMonsterPose('charge', 60000);
+      spawnFloat('⚠️ 敵方來襲!', '#fb7185', '68%');
+      updateBattleHUD();
+    }
+
+    function speakPronounceTarget(rate = 0.9) {
+      try {
+        const txt = battleState.enemyAttackTargetText;
+        if (!txt || !window.speechSynthesis) return;
+        const u = new SpeechSynthesisUtterance(txt);
+        u.lang = 'en-US';
+        u.rate = rate;
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function normalizeSpeechText(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/didn['’]t/g, 'did not')
+        .replace(/isn['’]t/g, 'is not')
+        .replace(/aren['’]t/g, 'are not')
+        .replace(/don['’]t/g, 'do not')
+        .replace(/can['’]t/g, 'cannot')
+        .replace(/it['’]s/g, 'it is')
+        .replace(/i['’]m/g, 'i am')
+        .replace(/let['’]s/g, 'let us')
+        .replace(/o['’]clock/g, 'o clock')
+        .replace(/m\.r\.t\.?/g, 'mrt')
+        .replace(/\bm\s+r\s+t\b/g, 'mrt')
+        .replace(/[.,?!'"\-]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function levenshteinDist(a, b) {
+      const m = a.length, n = b.length;
+      if (!m) return n;
+      if (!n) return m;
+      const dp = Array.from({ length: m + 1 }, (_, i) => [i]);
+      for (let j = 1; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+        }
+      }
+      return dp[m][n];
+    }
+
+    function isWordCloseMatch(targetWord, spokenWords) {
+      if (!targetWord) return true;
+      const maxDist = targetWord.length >= 7 ? 2 : (targetWord.length >= 4 ? 1 : 0);
+      return spokenWords.some(sw => sw === targetWord || (maxDist > 0 && levenshteinDist(sw, targetWord) <= maxDist));
+    }
+
+    function evaluatePronunciation(targetText, spokenText) {
+      const targetNorm = normalizeSpeechText(targetText);
+      const spokenNorm = normalizeSpeechText(spokenText);
+      const targetWords = targetNorm.split(' ').filter(Boolean);
+      const spokenWords = spokenNorm.split(' ').filter(Boolean);
+      const spokenJoined = spokenWords.join('');
+      const targetJoined = targetWords.join('');
+      const wordResults = targetWords.map(tw => ({
+        word: tw,
+        ok: isWordCloseMatch(tw, spokenWords) || (targetWords.length <= 2 && spokenJoined === targetJoined && targetJoined.length > 0)
+      }));
+      const matchedCount = wordResults.filter(x => x.ok).length;
+      const ratio = targetWords.length ? (matchedCount / targetWords.length) : 0;
+      const ok = targetWords.length <= 2 ? (matchedCount === targetWords.length) : (ratio >= 0.7);
+      return { ok, ratio, wordResults, spokenText };
+    }
+
+    function togglePronounceMic() {
+      if (!battleState.enemyAttackActive || battleState.enemyAttackResolved) return;
+      if (battleState.isListeningSpeech) {
+        stopPronounceRecognition();
+        const st = document.getElementById('pr-status-text');
+        if (st) st.textContent = '已停止收音，可再點一次重新開始！';
+        const micBtn = document.getElementById('btn-pr-mic');
+        if (micBtn) micBtn.textContent = '🎙️ 點擊開始唸英文閃避';
+        return;
+      }
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const st = document.getElementById('pr-status-text');
+      if (!SR) {
+        if (st) st.textContent = '⚠️ 此瀏覽器/預覽框不支援語音辨識，請改用 Chrome / iPad Safari 或點下方「模擬唸對/唸錯」按鈕！';
+        AudioEngine.playSfx('click');
+        return;
+      }
+      try {
+        const rec = new SR();
+        pronounceRec = rec;
+        rec.lang = 'en-US';
+        rec.interimResults = true;
+        rec.maxAlternatives = 3;
+        let finalTranscript = '';
+        battleState.isListeningSpeech = true;
+        const micBtn = document.getElementById('btn-pr-mic');
+        if (micBtn) { micBtn.classList.add('mic-btn-listening'); micBtn.textContent = '⏹ 聆聽中（唸完點停止）'; }
+        const ww = document.getElementById('pr-wave-wrap');
+        if (ww) { ww.classList.remove('hidden'); ww.classList.add('flex'); }
+        if (st) st.textContent = `請大聲唸：「${battleState.enemyAttackTargetText}」`;
+
+        rec.onresult = (event) => {
+          let interim = '';
+          let bestFinal = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const res = event.results[i];
+            if (res.isFinal) {
+              // 若有多組候選辨識，優先取最貼合題目的一組避免誤判小孩口音
+              let picked = res[0].transcript;
+              let bestScore = -1;
+              for (let a = 0; a < res.length; a++) {
+                const cand = res[a].transcript;
+                const ev = evaluatePronunciation(battleState.enemyAttackTargetText, cand);
+                if (ev.ratio > bestScore) { bestScore = ev.ratio; picked = cand; }
+              }
+              bestFinal += ` ${picked}`;
+            } else {
+              interim += ` ${res[0].transcript}`;
+            }
+          }
+          if (bestFinal.trim()) {
+            finalTranscript = `${finalTranscript} ${bestFinal}`.trim();
+            stopPronounceRecognition();
+            const ev = evaluatePronunciation(battleState.enemyAttackTargetText, finalTranscript);
+            finalizeEnemyAttackOutcome(ev.ok, ev);
+          } else if (interim.trim() && st) {
+            st.textContent = `聽到：「${interim.trim()}」…`;
+          }
+        };
+
+        rec.onerror = (err) => {
+          const code = err && err.error ? err.error : '';
+          stopPronounceRecognition();
+          if (micBtn) micBtn.textContent = '🎙️ 重新點擊唸英文閃避';
+          if (st) {
+            if (code === 'not-allowed' || code === 'service-not-allowed') {
+              st.textContent = '⚠️ 麥克風權限被阻擋（預覽窗常見限制），請點下方「模擬唸對/唸錯」或開正式網址使用！';
+            } else if (code === 'no-speech') {
+              st.textContent = '沒有聽到聲音喔，請靠近麥克風再大聲試一次！';
+            } else {
+              st.textContent = `收音失敗（${code || 'error'}），請再試一次或使用下方模擬按鈕。`;
+            }
+          }
+        };
+
+        rec.onend = () => {
+          if (battleState.isListeningSpeech && !battleState.enemyAttackResolved) {
+            stopPronounceRecognition();
+            if (micBtn) micBtn.textContent = '🎙️ 點擊開始唸英文閃避';
+            if (finalTranscript.trim()) {
+              const ev = evaluatePronunciation(battleState.enemyAttackTargetText, finalTranscript);
+              finalizeEnemyAttackOutcome(ev.ok, ev);
+            }
+          }
+        };
+
+        rec.start();
+      } catch (e) {
+        stopPronounceRecognition();
+        if (st) st.textContent = '⚠️ 無法啟動麥克風，請使用下方「模擬唸對閃避 / 模擬唸錯受擊」按鈕！';
+      }
+    }
+
+    function simulatePronounceResult(ok) {
+      if (!battleState.enemyAttackActive || battleState.enemyAttackResolved) return;
+      stopPronounceRecognition();
+      const target = battleState.enemyAttackTargetText || 'beach';
+      const ev = ok
+        ? evaluatePronunciation(target, target)
+        : evaluatePronunciation(target, '(發音模擬錯誤)');
+      finalizeEnemyAttackOutcome(Boolean(ok), ev);
+    }
+
+    function giveUpEnemyDodge() {
+      if (!battleState.enemyAttackActive || battleState.enemyAttackResolved) return;
+      stopPronounceRecognition();
+      finalizeEnemyAttackOutcome(false, { ok: false, ratio: 0, wordResults: [], spokenText: '放棄閃避' });
+    }
+
+    function finalizeEnemyAttackOutcome(dodged, evalRes) {
+      if (!battleState.active || !battleState.enemyAttackActive || battleState.enemyAttackResolved) return;
+      battleState.enemyAttackResolved = true;
+      stopPronounceRecognition();
+
+      const micBtn = document.getElementById('btn-pr-mic');
+      if (micBtn) { micBtn.disabled = true; micBtn.textContent = dodged ? '✅ 發音正確！成功閃避' : '💥 發音有誤！遭受攻擊'; }
+      const gu = document.getElementById('btn-pr-giveup');
+      if (gu) gu.classList.add('hidden');
+      const cb = document.getElementById('btn-pr-continue');
+      if (cb) cb.classList.remove('hidden');
+
+      const chipsHtml = (evalRes && evalRes.wordResults && evalRes.wordResults.length)
+        ? `<div class="flex flex-wrap justify-center gap-1 pt-0.5">${evalRes.wordResults.map(w => `<span class="px-2 py-0.5 rounded-lg border font-black ${w.ok ? 'bg-emerald-600/40 border-emerald-300 text-emerald-100' : 'bg-rose-700/50 border-rose-300 text-rose-100'}">${escapeHtml(w.word)}</span>`).join('')}</div>`
+        : '';
+      const fb = document.getElementById('pr-feedback-box');
+
+      // 無論閃避或擊中，3D 怪物都會猛撲攻擊！
+      Battle3D.triggerMonsterPose('attack', 760);
+
+      if (dodged) {
+        battleState.playerMP = Math.min(battleState.playerMaxMP, battleState.playerMP + 0.5);
+        Battle3D.triggerPose('A', 'dodge', 950);
+        if (shouldShowCoopPartner()) Battle3D.triggerPose('B', 'dodge', 950);
+        AudioEngine.playSfx('wind_whoosh');
+        setTimeout(() => AudioEngine.playSfx('jade_chime'), 160);
+        spawnFloat('💨 閃避成功! +0.5MP', '#4ade80', '30%');
+        if (fb) {
+          fb.className = 'rounded-xl bg-emerald-950/90 border-2 border-emerald-400 p-2.5 text-center space-y-1 text-xs';
+          fb.innerHTML = `<div class="font-black text-emerald-300">💨 太棒了！發音正確，完美閃避「${escapeHtml(battleState.enemyName)}」的攻擊！（0 傷害・+0.5 MP）</div><div class="text-stone-200">聽到：<b>${escapeHtml(evalRes && evalRes.spokenText ? evalRes.spokenText : battleState.enemyAttackTargetText)}</b></div>${chipsHtml}`;
+          fb.classList.remove('hidden');
+        }
+        renderSkillBar();
+        updateBattleHUD();
+        enemyAttackAutoTimer = setTimeout(continueAfterEnemyAttack, 1750);
+      } else {
+        const sh = getShieldById(userData.equipped && userData.equipped.shieldId);
+        const j = getJobInfo(userData.jobId);
+        let outcomeText = '';
+        if (battleState.shield > 0) {
+          battleState.shield = 0;
+          Battle3D.triggerPose('A', 'defend', 850);
+          AudioEngine.playSfx('shield_clang');
+          spawnFloat('🛡️ 護盾格擋免傷!', '#38bdf8', '28%');
+          outcomeText = '發音有誤，但你的護盾成功擋下了傷害！';
+        } else {
+          let taken = 1.6 * (1 - Math.min(0.65, (sh ? sh.def : 0) + (j.branch === 'tank' ? 0.15 : 0)));
+          taken = Number(Math.max(0.4, taken).toFixed(1));
+          battleState.playerHP = Math.max(0, battleState.playerHP - taken);
+          Battle3D.triggerPose('A', 'hurt', 750);
+          AudioEngine.playSfx('hurt_thud');
+          spawnFloat(`-${taken} HP`, '#fb7185', '28%');
+          outcomeText = `發音有誤，被「${battleState.enemyName}」擊中扣了 ${taken} HP！正確示範：「${battleState.enemyAttackTargetText}」`;
+        }
+        if (fb) {
+          fb.className = 'rounded-xl bg-rose-950/90 border-2 border-rose-400 p-2.5 text-center space-y-1 text-xs';
+          fb.innerHTML = `<div class="font-black text-rose-200">💥 ${escapeHtml(outcomeText)}</div><div class="text-stone-200">聽到：<b>${escapeHtml(evalRes && evalRes.spokenText ? evalRes.spokenText : '(未辨識到)')}</b></div>${chipsHtml}`;
+          fb.classList.remove('hidden');
+        }
+        updateBattleHUD();
+        if (battleState.playerHP <= 0) {
+          if (cb) cb.classList.add('hidden');
+          enemyAttackAutoTimer = setTimeout(() => {
+            resetEnemyAttackVisuals();
+            showMsg('💫 暫時撤退', '生命值耗盡，已返回休整。多聽幾次示範發音、裝備更強盾牌或提升職業再戰吧！');
+            goHomeMap();
+          }, 1350);
+        } else {
+          enemyAttackAutoTimer = setTimeout(continueAfterEnemyAttack, 2200);
+        }
+      }
+    }
+
+    function continueAfterEnemyAttack() {
+      if (enemyAttackAutoTimer) { clearTimeout(enemyAttackAutoTimer); enemyAttackAutoTimer = null; }
+      stopPronounceRecognition();
+      if (!battleState.active) return;
+      battleState.enemyAttackActive = false;
+      battleState.enemyAttackResolved = false;
+      resetEnemyAttackVisuals();
+      Battle3D.triggerMonsterPose('idle', 0);
+      if (battleState.playerHP <= 0) { goHomeMap(); return; }
+      if (battleState.oppHP <= 0) { finishBattleVictory(); return; }
+      nextBattleQuestion();
+      updateBattleHUD();
     }
 
     function finishBattleVictory() {
+      stopPronounceRecognition();
+      if (enemyAttackAutoTimer) { clearTimeout(enemyAttackAutoTimer); enemyAttackAutoTimer = null; }
+      battleState.enemyAttackActive = false;
+      resetEnemyAttackVisuals();
       AudioEngine.playSfx('victory_fanfare');
       const mul = computeBattleRewardMultiplier();
       const baseCoin = battleState.isCoop ? 110 : (battleState.isBoss ? 75 : 40);
@@ -4326,16 +4968,13 @@
       updateBattleHUD();
       if (battleState.oppHP <= 0) finishBattleVictory();
     }
-    function retreatBattle() { clearInterval(_heartbeatTimer); goHomeMap(); }
-
-    // -------------------------------------------------------------------
-    // 15. 職業殿（樹狀圖 + 3D 職業特色外型套用）、百寶店、道具箱
-    // -------------------------------------------------------------------
-    function getJobLineageSet(jobId) {
-      const set = new Set();
-      let cur = JOBS[jobId];
-      while (cur) { set.add(cur.id); cur = cur.parent ? JOBS[cur.parent] : null; }
-      return set;
+    function retreatBattle() {
+      stopPronounceRecognition();
+      if (enemyAttackAutoTimer) { clearTimeout(enemyAttackAutoTimer); enemyAttackAutoTimer = null; }
+      battleState.enemyAttackActive = false;
+      resetEnemyAttackVisuals();
+      clearInterval(_heartbeatTimer);
+      goHomeMap();
     }
 
     function applyJobVisualTheme(jobId, notify = true) {
@@ -4991,6 +5630,7 @@
       renderChinaMap, selectMapRegion, openRegionLocalMap, openLocalShop, openLocalGeoTrivia, openGeoQuiz, answerGeoQuiz,
       openStudioScreen, setStudioTab, setStudioCamera, testStudioPose, setAvatarProp, applyBodyPreset, randomizeAvatar, saveStudioAndExit,
       startNormalBattle, startCoopBattle, startBattle, selectBattleSkill, triggerDefendStance, togglePartnerInBattle,
+      cycleEnemyAttackMode, forceTriggerEnemyAttack, setPronounceTargetType, speakPronounceTarget, togglePronounceMic, simulatePronounceResult, giveUpEnemyDodge, continueAfterEnemyAttack,
       setBattleMode, answerChoice, submitSpelling, pickUnscrambleWord, clearUnscramble, submitUnscramble, speakCurrentQuestion, showBattleHint,
       setSpellInputMode, pickBubbleLetter, returnBubbleSlot, undoBubbleLetter, resetBubbleSpelling, shuffleBubbleSpelling, toggleBubbleDecoys,
       openJobModal, renderJobModal, promoteToJob, resetJobBranch, setJobTreeFilter, selectJobTreeNode, applyJobVisualTheme,
